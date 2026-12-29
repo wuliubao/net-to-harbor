@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从一网鱼到一座渔港 · 数学建模交互讲义</title>
+<style>
+:root{color-scheme:dark;--bg:#060b15;--p:#0e1929;--line:#24364a;--soft:#9fb4ca;--ice:#ecf6ff;--hi:#52ebbf;--blue:#64ccff;--or:#ffac70;--purple:#c1a4ff;font:16px/1.65 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ice);background:radial-gradient(ellipse at 22% 12%,#0e1b30,transparent 54%),var(--bg);min-height:100vh}h1,h2,h3,p,pre{margin:0}a{color:var(--hi)}
+button,textarea,input{font:inherit;color:inherit}button{border:1px solid #354961;border-radius:8px;padding:8px 15px;background:#142338;font-size:14px;cursor:pointer;transition:background .15s,color .15s;line-height:1.55}button:hover{border-color:#70b5c8;background:#1b3349}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+button.primary{color:#05281f;background:var(--hi);font-weight:700;border-color:var(--hi)}button.primary:hover{background:#92ffde}button.flat{background:transparent;color:var(--soft);border-color:transparent}button.flat:hover{color:var(--ice);background:#12243a}button.on{color:var(--hi);background:#143a37;border-color:#286656}button:disabled{opacity:.4;cursor:default}strong,em{color:var(--hi);font-style:normal}
+header{border-bottom:1px solid var(--line);background:#070e1bcc}.container{width:min(1320px,93%);margin:auto}.bar,.flex,.between,.actions,.legend,.journey{display:flex;align-items:center;gap:12px}.between,.bar{justify-content:space-between}.bar{min-height:68px}.brand{font-weight:700;font-size:19px;letter-spacing:.03em;gap:10px}.logo{width:40px;height:33px}.tag{color:var(--soft);font-size:14px;font-weight:400;padding-left:18px;border-left:1px solid var(--line);margin-left:7px}.meta,.small{font-size:14px;color:var(--soft)}.num,.eyebrow,.reading b,output,.baylabel strong{font-family:"Cascadia Mono",Consolas,"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums}.eyebrow{color:var(--hi);font-size:14px;letter-spacing:.08em}.intro{padding:24px 0 20px}.intro h1{font-size:clamp(25px,2.35vw,34px);line-height:1.4;letter-spacing:.01em;margin-top:5px;font-weight:700}.intro .small{max-width:35%;text-align:right}.intro .small span{display:block}
+.deck{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(340px,1fr);gap:20px;align-items:start}.panel,.bottom details,.note{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#0f1c2d,#0a1421);min-width:0;overflow:hidden}
+.topline{padding:15px 21px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.topline b{font-size:15px;letter-spacing:.04em}.topline button,.smallbtn{padding:5px 12px}.switch{gap:4px;display:flex}.switch button{font-size:14px;padding:4px 11px}.scene{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 26%,#17335255,transparent 66%),#081422;border-bottom:1px solid var(--line);padding-bottom:10px}.scene:before{content:"";position:absolute;inset:0;opacity:.36;z-index:-1;background-image:radial-gradient(#528aac 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(#000,transparent 77%)}
+#figure{padding:12px 18px 3px}.world{display:grid;grid-template-columns:1fr 1fr;position:relative;padding:0 1% 7px;background:radial-gradient(ellipse at center,#19558720,transparent 75%)}.bay{position:relative;min-width:0}.bay+.bay{border-left:1px dashed #29405a}.baylabel{display:flex;align-items:center;gap:10px;justify-content:center;font-size:16px;font-weight:600}.baylabel strong{font-size:26px;letter-spacing:-.02em;color:var(--ice)}small{font-size:14px;font-weight:400}.world svg{max-height:218px}svg{display:block;width:100%;overflow:visible;font-variant-numeric:tabular-nums}.legend{gap:19px;flex-wrap:wrap;color:#c4d5e7;font-size:14px;margin:4px 0 10px;justify-content:center}.legend i{display:inline-block;height:3px;width:15px;vertical-align:middle;margin-right:7px;border-radius:3px}.legend span{white-space:nowrap}.graph{padding:3px 4px 0}.graph svg{max-height:380px}#figure>svg{max-height:365px}
+.scrub{padding:0 20px 9px}.scrub button{white-space:nowrap}.scrub .num{white-space:nowrap;min-width:72px;text-align:right;color:var(--hi)}input[type=range]{accent-color:var(--hi);margin:0;cursor:pointer;min-width:0;flex:1;height:23px;width:100%;background:transparent}input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--hi) 0 var(--fill),#294157 var(--fill) 100%);height:5px;border-radius:6px}input[type=range]::-webkit-slider-thumb{margin-top:-5.5px;box-shadow:0 0 0 4px #52ebbf20;border-radius:50%}
+.panelbody{padding:18px 22px}.controlset{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px 24px}.controlset label{display:block;color:#cfdeed;font-size:15px}.controlset output{font-size:16px;color:var(--hi);white-space:nowrap}.preset{border-top:1px solid var(--line);padding-top:15px;margin-top:14px;gap:8px;flex-wrap:wrap}.preset small{color:#a8bfd8;margin-right:5px}.preset button{padding:5px 12px}.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:17px 3px 4px}.reading{padding:11px 12px;border-left:2px solid var(--color);background:#101f31;font-size:14px;color:var(--soft)}.reading b{display:block;font-size:21px;font-weight:600;color:var(--color)}
+aside.panel{padding:21px 24px}.sidehead{font-size:15px;color:var(--soft);letter-spacing:.03em;margin-bottom:16px}aside p,.bodycopy{font-size:16px;color:#d2e0f0;line-height:1.85}aside h2{font-size:21px;margin:10px 0 6px}.line{height:1px;background:var(--line);margin:18px 0}.prompt{margin:16px 0;background:#0a1524;border:1px solid var(--line);border-radius:10px;padding:14px 15px;color:var(--soft);font-size:15px}.prompt b{color:var(--ice);font-size:15px}.formula{font-family:"Cambria Math","Times New Roman","Microsoft YaHei",serif;color:#ebfaff;font-size:19px;line-height:1.65;overflow-wrap:anywhere;margin:6px 0 8px}.live{color:var(--hi);font-size:15px;line-height:1.8;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+details{font-size:15px}summary{cursor:pointer;color:#c0d5eb;line-height:1.65;font-weight:600}details p{margin-top:9px;font-size:15px;color:#bfd1e2}aside details{border-top:1px solid var(--line);padding:12px 0}aside details:last-of-type{border-bottom:1px solid var(--line)}aside details[open] summary{color:var(--hi)}.actions{gap:8px;margin-top:18px}.actions button{flex:1;white-space:nowrap}.actions button.primary{flex:1.8}.answer{font-size:15px;margin:12px 0 0;line-height:1.8}.guess{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.guess button{padding:5px 10px}.bottom{margin-top:19px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}.bottom details{padding:17px 21px}.bottom p{color:var(--soft)}pre{font:14px/1.75 Consolas,monospace;white-space:pre;overflow:auto;background:#07101b;border-radius:9px;padding:14px;margin-top:10px;color:#c9e4fa}
+.journey{margin:23px 0 17px;gap:6px}.journey button{flex:1;padding:8px 0;color:var(--soft);font:14px/1.4 Consolas,monospace;border:1px solid var(--line)}.journey .on{color:var(--hi);border-color:var(--hi)}.journey .done{box-shadow:inset 0 -2px var(--hi)}.foot{padding:0 0 30px;font-size:13px;color:#859cb1}
+dialog{background:#0b1625;border:1px solid #30455f;border-radius:17px;width:min(890px,94vw);padding:0;color:var(--ice);max-height:88dvh}dialog::backdrop{background:#010712cc;backdrop-filter:blur(6px)}.dhead{position:sticky;top:0;background:#101f31;padding:18px 23px;z-index:2;border-bottom:1px solid var(--line)}.dhead h2{font-size:22px}.dcont{padding:18px 24px 26px}.dcont h3{font-size:16px;margin:20px 0 6px;color:var(--hi)}.route{display:grid;grid-template-columns:45px 1fr auto;text-align:left;gap:9px;align-items:center;width:100%;padding:12px;margin:5px 0;font-size:16px;background:#101f31;border-color:#22354a}.route small{display:block;color:var(--soft)}.route .num{font-size:18px;color:var(--hi)}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}th,td{padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft)}td:first-child,th:first-child{text-align:left}.note{margin-top:18px;padding:23px}.note textarea{width:100%;background:#081321;border:1px solid #36516b;font-size:16px;padding:11px 14px;margin:12px 0;border-radius:9px;resize:vertical}
+[hidden]{display:none!important}
+@media(max-width:1000px){.container{width:95%}.deck{gap:13px;grid-template-columns:minmax(0,1.6fr) minmax(305px,1fr)}.panelbody,aside.panel{padding:16px}.brand .tag,.intro .small{display:none}.baylabel strong{font-size:22px}.controlset{gap:9px}.actions button{padding:8px}.legend{gap:9px}.scrub{gap:7px;padding:0 12px 7px}}
+@media(max-width:800px){.deck,.bottom{display:flex;flex-direction:column;gap:14px}.deck>*,.bottom>*{width:100%}.journey{display:grid;grid-template-columns:repeat(8,1fr)}.container{width:93%}.intro{padding:18px 0 14px}.bar .progress,.bar .flat{display:none}.intro h1{font-size:24px}.brand{font-size:17px}.logo{width:32px}.bar{gap:4px;min-height:60px}.bar button{font-size:14px;padding:7px 10px}.topline{padding:12px 13px 0}.topline b{font-size:14px}#figure{padding:11px 8px 4px}.legend{font-size:13px}.world svg{max-height:185px}.scrub{flex-wrap:wrap}.scrub input{flex:1}.scrub .num{font-size:14px;min-width:59px}.scrub button{padding:6px 10px}.preset{gap:6px}.preset small{display:none}.preset button{flex:auto;font-size:14px;padding:6px 8px}.dcont{padding:13px}.route{grid-template-columns:30px 1fr}.route>small:last-child{display:none}.dhead{padding:13px}.controlset{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}.baylabel{font-size:14px;gap:5px}.baylabel strong{font-size:20px}.controlset .between{gap:4px}.controlset output,.controlset label{font-size:14px}.reading{padding:7px}.reading b{font-size:18px}.readings{grid-template-columns:repeat(auto-fit,minmax(91px,1fr));gap:5px}.topline button{font-size:13px}.graph text{font-size:19px}.note{padding:14px}th,td{padding:8px 3px;font-size:13px}.foot{font-size:13px}}
+@media(max-width:460px){.brand{gap:6px;font-size:15px}.bar button{padding:6px 9px}.eyebrow{font-size:13px}.switch button{padding:4px 8px}.graph text{font-size:21px}.graph{padding:0 2px}.intro h1{font-size:22px}.actions{gap:6px}.legend i{width:11px}.legend{gap:8px}.sidehead{margin-bottom:10px}.panelbody{padding:12px 13px 15px}.brand .logo{width:29px}}
+#situation{display:none}
+@media(max-width:800px){#situation{display:block;font-size:15px;color:#cee0ee;padding:0 0 15px;line-height:1.75}.situation{display:none}.intro{padding-bottom:9px}.legend{margin-bottom:13px}}
+@media(min-width:801px) and (max-height:900px){.bar{min-height:55px}.intro{padding:14px 0}.world svg{max-height:171px}.graph svg{max-height:177px}#figure{padding-top:7px}.scene{padding-bottom:6px}.panelbody{padding-block:12px}.preset{margin-top:7px;padding-top:10px}.intro h1{font-size:27px}.legend{margin:1px 0 6px}.scrub{padding-bottom:5px}.scene:has(.world) .topline{padding-top:10px}.scene:not(:has(.world)) .graph svg{max-height:320px}}
+@media(max-width:400px){.switch button{font-size:12px;padding:5px 7px}.switch{gap:1px}.topline{gap:2px}.legend{font-size:12px}.legend i{width:9px}.scrub{gap:6px}}
+@media(max-width:800px){#figure>svg text{font-weight:600}#figure>svg text[font-size="12"],#figure>svg text[font-size="13"]{font-size:16px}#figure>svg text[font-size="14"],#figure>svg text[font-size="15"]{font-size:18px}}
+</style></head>
+<body>
+<header><div class="container bar">
+<div class="brand flex"><svg class="logo" viewBox="0 0 46 34" aria-hidden="true"><path fill="#52ebbf" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#187d94" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>从一网鱼到一座渔港<span class="tag">数学建模 · 交互讲义</span></div>
+<div class="flex"><span class="progress meta" id="progress"></span><button class="flat" id="start">从第 0 层开始</button><button id="open">课程地图</button></div>
+</div></header>
+<main class="container">
+<section class="intro between"><div><div class="eyebrow" id="where"></div><h1 id="q"></h1></div><div class="small" id="ref"></div></section>
+<div id="situation"></div><div class="deck">
+<section class="panel">
+<div class="scene"><div class="topline" id="scenehead"></div><div id="figure"></div><div class="scrub flex" id="scrub"><button class="primary smallbtn" id="play">播放</button><button class="smallbtn" id="step">走一年</button><input aria-label="模拟年份" type="range" min="0" max="20" id="year"><span class="num" id="clock"></span></div></div>
+<div class="panelbody"><div class="controlset" id="controls"></div><div class="flex preset" id="presets"></div></div>
+</section>
+<aside class="panel" id="side"></aside>
+</div>
+<section class="note" id="memo" hidden><h2>我的听证记录</h2><p id="evidence" class="bodycopy"></p><textarea id="message" rows="4" placeholder="我建议……因为……。这条规则依赖……。如果观察到……我会撤回建议，并补采……。" aria-label="听证建议"></textarea><div class="between"><span id="saved" class="small"></span><button id="download" class="primary">保存听证记录</button></div></section>
+<section class="bottom"><details id="pybox"><summary>用 Python 复算当前实验</summary><p id="pylab"></p><pre id="py"></pre><p id="pyout"></p><button id="copy" class="smallbtn">复制代码</button></details>
+<details><summary>这一步怎样接到下一层？</summary><p id="next"></p><p id="stage"></p></details></section>
+<nav class="journey" id="journey" aria-label="切换课程"></nav>
+<div class="foot between"><span>教学合成数据 · 计算保留原精度，界面按需取舍小数</span><button id="info" class="flat">教材与设计来源</button></div>
+</main>
+<dialog id="modal"><div class="dhead between"><h2 id="dt"></h2><button id="close">关闭</button></div><div id="dc" class="dcont"></div></dialog>
+<script>
+const arcs=['把鱼写进账本','让数据检验假设','给不确定性定价','经营一座渔港','从逐年到连续','渔港听证会'];
+const lessons=[
+[0,'一网鱼','捕走 24 吨，明年还剩多少？','2.1 · 1.1','存量与流量',
+'年初有 80 吨鱼，一年净长 24 吨。先让鱼长，再撒网。捕捞队想带走 24 吨，算一算年底还剩多少。',
+'先把生长量看作给定的年度记录。配额是最多允许捕多少，实际还受海里有多少限制。把配额拖过可捕量，秤上的数字会停住。',
+'把鱼群分成一格一吨的账本。点一次出海，先补进新增量，再从现有量扣除实捕。下一次开场沿用期末库存。',
+'B′ = B + G − C，C = min(H, B + G)',
+'当期新增量已知，无迁移。只算这一年，不能外推到空海也会长鱼。',
+'80 + 24 − 24 = 80 吨。若只有 10 吨又只长 2 吨，配额 24 吨也只能捕 12 吨。',
+'把一年改成一个月，哪些量要重新估？','期初存量不除以 12。每月的新增和捕捞要按月重估，尤其要考虑季节。','80 吨从哪儿来？先看看调查船实际能量到什么。',
+[['年初鱼量','吨',10,160,5],['本年净增','吨',0,40,1],['本年配额','吨',0,60,1]],[['收支相抵',80,24,24],['配额落空',10,2,24],['休渔一年',80,24,0]]],
+[0,'用尺子称重','鱼长一倍，重量也翻倍吗？','2.2–2.5','几何相似与尺度',
+'调查船估计有 10 万条鱼。能量到长度，却无法逐条称重。用一条长 40 厘米、重 0.8 千克的鱼做参照。',
+'同形同密度时，长、宽、高一起变化。把长度放大两倍，体积要乘三次 2。真实鱼群有大有小，先逐条估重，再按抽样设计外推。',
+'拖动量尺，线框盒沿三个方向等比展开。把实鱼切成同样大小的格子，再对比只沿长度变化的估计。',
+'W = 0.8(L/40)³ 千克，B = nW/1000 吨',
+'同种、同形、同密度，样本代表总体。实验台暂按每条鱼等长计算。',
+'40 厘米对应 80 吨，50 厘米对应 156.25 吨。长度只多四分之一，重量几乎翻倍。',
+'一半长 30 厘米、一半长 50 厘米，先取平均长度会怎样？','逐组算得到 95 吨，按平均长度算只有 80 吨。先求立方再平均通常会更大。','会估存量了。为什么同一片海每年的净增量还会变？',
+[['每条鱼的长度','厘米',20,80,1]],[['参照鱼',40],['长四分之一',50],['长度翻倍',80]]],
+[0,'给增长画一条线','一年能长 24 吨，年年都行吗？','1.2 · 2.2 · 4.1','用边界筛选增长规律',
+'手上只有一条记录，80 吨鱼一年净增 24 吨。三位船长给出三种解释。拖动年初鱼量，找一个能分出高下的观测点。',
+'固定增量、按比例增长、拥挤后减速，三种猜法都穿过同一个点。问问空海和鱼量已达上限的海湾会怎样，再决定去哪里采样。',
+'三条候选曲线叠在坐标纸上。拖竖直的取样线，读出各自预言，标出最容易区分三者的位置。',
+'G₁ = 24，G₂ = 0.3B，G₃ = 0.5B(1 − B/200)',
+'封闭海湾，无外来补充。假设 200 吨对应环境容量 K。三式都只是候选。',
+'在 80 吨处三者同为 24。到 200 吨时三者预言分别为 24、60、0 吨。',
+'三条曲线都通过已知点，能宣布第三条正确吗？','只能说第三条符合给定的两个边界。还要在不同存量下采样，检验它在中间怎样弯。','先保留第三条。里面的 0.5 该由谁来定？',
+[['年初鱼量','吨',0,200,5]],[['唯一记录',80],['一条不剩',0],['达到容量',200]]],
+[1,'给模型定参数','增长系数能从五次观测里算出来吗？','3.1–3.4 · 6.3','残差与最小二乘',
+'五次调查给出五个点。K 暂定为 200 吨，只拧一个旋钮 r，让曲线尽量靠近它们。',
+'每条竖线都是观测减预测，叫残差。把五个残差平方后加起来，长线就更受罚。先手调，再对照算出来的最小值。',
+'拖动曲线顶端，五根残差棒与平方和同步变化。切到损失曲线，当前点与谷底共用一个 r。',
+'u = B(1 − B/200)，r̂ = Σ(uG) / Σu²',
+'同一海湾、同一统计口径，各点等权。这里先把 B 当作已知，暂不处理横轴误差。',
+'训练点为 (20,10)、(60,20)、(100,26)、(140,20)、(180,10)。最小二乘估计约 0.50030。',
+'为什么不直接让残差之和最小，或者等于零？','正负误差会抵消。平方和把偏高和偏低都算成代价。若怀疑离群值，可再比较绝对误差。','有一条更弯的线穿过所有点，它就一定更好吗？',
+[['年度增长系数 r','',0.2,0.8,0.0001]],[['先试一条',0.38],['靠近谷底',0.5003],['故意偏高',0.68]]],
+[1,'藏起四次调查','把旧数据全答对，新数据也能答对吗？','4.2–4.4 · 3.4','插值与外部检验',
+'仍用那五个点。紫线用四次多项式穿过所有点，蓝线沿用上一层的增长模型。先猜哪条线更可靠，再揭开四次新调查。',
+'新调查没有参与定参数。把预测和观测之间的距离取平均，这就是平均绝对误差（MAE）。两条线用同一组点考试。把取样线拖到 0，看看哪条线会凭空生鱼。',
+'用遮板藏起验证点。切换拟合与插值，揭板后从每个点垂下一条误差线，最后打开范围外的边缘。',
+'验证 MAE = Σ|观测 − 预测| / 验证点数',
+'独立设计的教学留出点。比较一次之后它们就成了验证集，再调模型应另备最终测试。',
+'留出点为 (40,16)、(80,24)、(120,24)、(160,16)。四次曲线在 B = 0 时给出 10.375 吨。',
+'留出点都在 20 至 180 吨之间，能保证外推吗？','不能。区间内表现好也无法担保区间外成立。还要检查极端状态和额外样本。','现在把可信一些的曲线连续用 20 次，去看开场的两片海。',
+[['取样位置','吨',0,200,5],['揭开留出点','',0,1,1]],[['先猜',80,0],['揭开四点',40,1],['空海检验',0,1]]],
+[1,'两片海的分界线','同样少了 5 吨鱼，哪片海能恢复？','1.1–1.3 · 11.4 · 13.4','平衡点与稳定性',
+'东湾原有 80 吨，西湾有 120 吨。两湾原先都年增 24 吨。一次风暴让两边各少了 5 吨。继续按每年 24 吨捕捞，20 年后会怎样？',
+'看第一年的收支。75 吨只长 23.4375 吨，115 吨却能长 24.4375 吨。相差看似不大，下一年却会从不同的起点再算一次。',
+'两座海湾并排。先不惊动鱼群，再同时减去 5 吨。逐年播放后，把横轴从时间换成存量，找出增长线与配额线的交点。',
+'B′ = max(0, B + 0.5B(1 − B/200) − H)',
+'固定配额，先自然增长再捕捞，鱼不够就只捕到零。r 近似取 0.5，K = 200 吨，风暴只发生一次。',
+'配额 24 吨时，正平衡点有 80 和 120 吨。各少 5 吨后，第 20 年东湾为 0 吨，西湾约 119.31 吨。',
+'年净增量最高有 25 吨，配额 24 吨就一定安全吗？','不一定。25 吨只在存量 100 吨时达到。若存量落到 80 吨以下，净增量小于 24 吨，缺口会越滚越大。','只见过一场风暴。天气年年变，同一条政策会失败几次？',
+[['一次损失','吨',0,30,1],['每年配额','吨',0,32,1]],[['风暴过后',5,24],['没有风暴',0,24],['减捕 4 吨',5,20]]],
+[2,'重来一千次','平均年份能代表接下来 20 年吗？','5.2–5.4 · 9.1','随机模拟与风险频率',
+'把东湾重置到 90 吨。丰年 r = 0.6，歉年 r = 0.4，每年各占一半。重复模拟，数一数有多少条轨迹曾经跌破 40 吨。',
+'同一个平均增长系数，可以掩盖一连串坏年份。曲线显示前 24 次试验，风险统计用全部试验。切换配额时重放相同天气，公平比较。',
+'铺开一束轨迹，低于警戒线的年份染橙。把样本量从 10 加到 1000，观察比例是否还大幅跳动。',
+'风险估计 = 曾有 Bₜ < 40 的路径数 / 总路径数',
+'每年独立，概率已知，20 年内任一次严格低于 40 吨即记一次失败。次数增加只会减少抽样噪声。',
+'固定种子 42。先看 10 条，再看 1000 条。在同一批天气下比较配额 24 与 20。',
+'1000 条路径都没出事，能证明风险为零吗？','不能。可能没有抽到罕见情况，也可能漏掉了关键机制。要看抽样误差，再换天气机制做压力测试。','坏年会扎堆吗？试着让明年的天气记住今年。',
+[['每年配额','吨',12,30,1],['模拟次数','次',10,1000,10]],[['少量试跑',24,10],['重跑千次',24,1000],['少捕一些',20,1000]]],
+[2,'天气会记住昨天吗','坏年占比一样，连着坏三年也一样吗？','6.1 · 1.4 · 9.3','条件概率与状态转移',
+'今天是歉年。让天气以概率 p 保持原样。丰年和歉年都用同一个 p，所以长期各占一半。拖动 p，看看坏年份连在一起的可能性。',
+'已知今年歉收，未来两年都歉收的概率是 p²。另一条曲线回答不同的问题，若干年后恰好是歉年的概率，中间允许变好。',
+'两座天气岛之间搬动概率质量，箭头写转移概率。把连续三年都坏的路径单独描亮。',
+'q′ = pq + (1 − p)(1 − q)，q₀ = 1',
+'两种天气，每年只依赖上一年。0 < p < 1，转移对称。q 是歉年概率，不是鱼量。',
+'p 从 0.5 提至 0.8，给定首年坏，三年连坏的条件概率从 25% 升到 64%。',
+'若从平稳分布随机挑一年，连续三年都差的概率呢？','再乘第一年恰是歉年的概率 0.5，结果分别是 12.5% 与 32%。','海里有鱼也得送到岸上。哪条路最先卡住渔港？',
+[['维持原天气的概率','%',10,95,5]],[['独立年份',50],['更易连坏',80],['经常交替',20]]],
+
+[3,'渔船到岸','最快的航线，能运完所有鱼吗？','8.1–8.5','最短路与最大流',
+'港口有南北两条独立通道。北线两段共 3 小时，南线两段共 5 小时。把一天的鱼运到冷库，只走最快的路行不行？',
+'同一条路上最窄的一段限制整条路的运量。两线没有共用边，最大日运量才可以直接相加。让一条宽航道再变宽，看总量会不会动。',
+'一键切换时间与容量。点亮最快路线，再逐船填满两条路径，剪断各自最窄的一段验证上界。',
+'F = min(14, n) + min(12, 10) 吨/日',
+'两条并行路径互不占用运力，边有方向。忽略等候与跨日库存。这里计量单位切换为吨/日。',
+'北线后段为 8 时，最大流 18 吨/日。加到 14 后为 24，继续加宽没有收益。',
+'运 20 吨，北线后段为 8，换路线就能在一天内运完吗？','不能。两条路径相加最多 18 吨，必须增加瓶颈容量、延长时间或减量。','送到岸上的鱼，有多少应该鲜卖，有多少该加工？',
+[['北线后段容量','吨/日',0,22,1]],[['窄码头',8],['刚好匹配',14],['继续扩建',20]]],
+[3,'一箱冰给谁','鲜卖更赚钱，为什么还要留鱼加工？','7.1–7.5 · 8.5','可行域与线性规划',
+'小批次订单有 12 吨鱼。鲜卖每吨赚 5 个单位，加工每吨赚 4 个。冰和工时都有限，把光点移到你认为最赚钱的位置。',
+'鲜卖每吨用两份冰、一份工时，加工正好反过来。边界围住的是做得到的方案。把利润相同的直线平移到最后接触的地方。',
+'用资源线切可行域，越界时指出超出哪项。把整数格与连续三角形叠在一起，再给冰库加一份冰。',
+'最大化 5x + 4y，约束 2x + y ≤ I，x + 2y ≤ 15，x + y ≤ 12，x,y ≥ 0',
+'订单可拆分，单位收益与消耗恒定。整吨演示另行枚举。这里是一天内单批订单，不把年配额直接当日供给。',
+'冰 18 份时，鲜卖 7 吨、加工 4 吨，收益 51。只鲜卖 9 吨仅得 45。',
+'冰增加到 19 份，若只能整吨交付，能照搬连续最优解吗？','连续解为 (23/3, 11/3)，收益 53。整吨应重算，(7,4) 得 51，(8,3) 得 52。','扩建很贵。在知道天气之前，要不要先买一份预报？',
+[['鲜卖 x','吨',0,12,1],['加工 y','吨',0,12,1],['可用冰 I','份',10,24,1]],[['只卖鲜鱼',9,0,18],['混合订单',7,4,18],['多一份冰',8,3,19]]],
+[3,'预报值多少钱','知道天气再决定，最多值多少钱？','9.1–9.4','决策树与信息价值',
+'提前租冷库，丰年比不租多赚 10，歉年多亏 6。不租收益记为 0。若能买到完全准确的天气消息，该付多少？',
+'先分别算不租和直接租的期望收益。知道天气后，可以只在丰年租。两种最优收益之差，是完美信息的价值，也是普通预报的理论上限。',
+'自右向左收起决策树，机会节点加权，选择节点取较大者。把预报费抬高到刚好不值得买。',
+'信息价值 = 10p − max(0, 10p − 6(1 − p))',
+'本层 p 表示丰年概率。按期望收益做选择，无额外风险偏好，预报完全准确，租约可在收到消息后决定。',
+'p = 0.5 时，直接租期望多赚 2，完美信息下多赚 5。消息最多值 3 个收益单位。',
+'预报准确率只有八成，还能照付 3 吗？','3 是完美消息的上界。实际还需知道丰、歉两种情况下各自的误报率，再按条件概率回推。','天气不会对付你，另一个船队却会根据你的决定行动。',
+[['丰年概率','%',0,100,5],['预报费用','单位',0,5,0.5]],[['消息便宜',50,1],['恰好打平',50,3],['几乎肯定丰收',95,1]]],
+[3,'两支船队','大家都想多捕一点，结果会更好吗？','10.1 · 10.6–10.7','收益矩阵与最佳回应',
+'两家船队同时选择克制或抢捕。每格先写我方收益，再写对方收益。固定一家的选择，看另一家有没有理由单独改口。',
+'不罚款时，无论对方怎么做，自己抢捕都多赚 2。可两家都抢只各得 2，低于共同克制的 4。给每个抢捕者扣同样的费用再试。',
+'逐列圈出我方最佳回应，再逐行圈出对方的。两种标记叠在一起的格子就是纯策略纳什均衡。',
+'克制/克制 (4,4)，抢/克 (6−f,0)，克/抢 (0,6−f)，抢/抢 (2−f,2−f)',
+'一次同时行动，费用 f 从抢捕者收益中扣除。收益表是独立教学设定，未由鱼量模型估计。',
+'f < 2 时唯一均衡是都抢，f > 2 时唯一均衡是都克制。f = 2 时四格都是弱均衡。',
+'把费用恰好设成 2，就能保证两家都克制吗？','不能。此时每个选择都是最佳回应，继续抢捕也不会让任何一方单独吃亏。','上面每年只结算一次。如果船天天出海，结果还一样吗？',
+[['抢捕费用 f','单位',0,4,0.5]],[['自由抢捕',0],['刚好抵消',2],['鼓励克制',3]]],
+[4,'把一年切开','每年算一次和每天算一次，差在哪里？','1.2 · 11.1 · 11.4–11.7','变化率与欧拉近似',
+'为了单独看清步长，先让海湾休渔，初始存量 40 吨。把 8 年切成越来越小的时间片，比较折线与连续模型的解析解。',
+'每一小段都照当前速度往前走，到下一站再改速度。一步越长，沿用旧速度的时间越久。缩小步长能检验数值误差，无法验证现实假设。',
+'拖动时间分割线，切线逐段接起来。叠加解析曲线，显示整个网格上最大的存量差。',
+'dB/dt = 0.5B(1 − B/200)，B(t) = 200 / (1 + 4e^(−0.5t))',
+'连续增长系数为每年 0.5。这里把离散增长式当作连续方程的欧拉格式来对照，单独设定连续参数。',
+'一步一年时首步为 56 吨，连续解约为 58.38 吨。把步长改成 1/12 年后重新算。',
+'步长缩短 12 倍，是否意味着模型对现实准确了 12 倍？','只改变了近似求解的精度。若真实鱼群有迁徙，算得再精细也不会自动补上迁徙项。','海里还有吃鱼的鱼。一个存量能描述谁先变多吗？',
+[['每年计算次数','次',1,52,1]],[['按年',1],['按月',12],['每年 52 步',52]]],
+[4,'追着鱼群的鱼','为什么两群鱼不会同时到达峰值？','12.1 · 12.3 · 12.5','耦合方程与相图',
+'小鱼多，捕食者食物充足。捕食者增多，又会吃掉更多小鱼。改变捕食者的初始数量，同时看两群的变化。',
+'先看时间轴上的两个波峰，再切到相图。相图的一个点同时表示两种鱼的数量。横向和纵向速度一起决定下一步走向。',
+'两条时间曲线联动一条相轨。拖动起点，点亮两条零增长线。对照粗步长欧拉与细步长四阶法，识别数值漂移。',
+'dx/dt = x(0.8 − 0.04y)，dy/dt = y(0.02x − 0.6)',
+'两个数量都是标准化指数。无捕捞、无迁徙、无自身拥挤。用四阶龙格库塔法，步长 0.025 年。',
+'正平衡点为 (30,20)。从 (40,20) 起步，小鱼瞬时不变，捕食者以每年 4 个指数单位增加。',
+'若一开始恰好是 (30,20)，两条曲线会怎样？','两个变化率都为零，模型会停在那里。附近的闭轨也不代表会自动收敛到该点。','终局先回到一种鱼。要追求最大产量，还是在保有量约束下追求收益？',
+[['小鱼初值 x','',15,55,1],['捕食者初值 y','',8,36,1]],[['错开的峰',40,20],['恰好平衡',30,20],['捕食者偏多',40,32]]],
+[4,'该留下多少鱼','年产量最高的地方，也最赚钱吗？','13.2–13.4 · 7.6','连续约束优化',
+'让鱼量保持在目标存量 B，每年只取净增量。鱼越少，每吨捕捞越费力。给海湾画一道最低保有量线，再挑一个长期目标。',
+'每吨售价定为 1，单位成本为 c/B。把年产量乘上每吨净收益。抛物线的最高点受保有量线约束，必要时把目标推回可行区。',
+'叠放产量与净收益曲线，拖动保护线，比较两个峰的位置。回到第 5 层，检查偏离目标后会发生什么。',
+'J(B) = 0.5(B − c)(1 − B/200)，B* = max(M, (200+c)/2)',
+'0 < M ≤ B ≤ 200，0 ≤ c < 200，售价归一化。稳态、有反馈地取走净增量，忽略达到稳态的过渡成本。',
+'c = 40、M = 80 时，最优存量 120 吨，稳态年产量 24 吨，净收益 16。100 吨处产量 25 吨，净收益仅 15。',
+'最优存量是 120 吨，能否无条件每年发 24 吨配额？','不能。稳态计算假设已经处于该存量。起点、天气和捕捞规则决定能否到达或维持它。','把一张静态最优表换成一条能在坏年份执行的规则。',
+[['成本参数 c','吨',0,100,5],['最低存量 M','吨',40,180,5]],[['只看产量',0,80],['捕捞有成本',40,80],['提高保护线',40,145]]],
+[5,'渔港听证会','明年发多少配额，什么时候要收回？','5 · 6 · 9 · 13.4 · 附录 A','有风险约束的政策比较',
+'给 90 吨的海湾写一条可执行的规则。与固定配额对比，试试低于警戒存量就整年停捕。在同样的天气下，争取多捕，也要控制风险。',
+'每项政策跑 1000 条 20 年路径。风险指期间至少一次跌破 40 吨。先把风险筛到 5% 以内，再比较平均年实捕。更换天气持续性，检查选择会不会反转。',
+'提交前锁定配额和停捕线。同屏回放两项政策的末期库存分布、年实捕与越线率。把你的反对意见和撤回条件写入听证记录。',
+'Hₜ = H × 1[Bₜ ≥ T]，比较年均实捕与 P(min Bₜ < 40)',
+'首年丰歉各半，后续以 p 保持。B 为年初真值，假定可准确观察。5% 是课堂筛选线，千次模拟的点估计不提供风险保证。',
+'固定基准为 24 吨/年且不停捕。试 H = 24、T = 80，分别在 p = 0.5 与 0.8 下比较，最后换种子复核。',
+'你最想补采哪一条数据？什么情况出现就撤回建议？','可先量鱼量估计的误差，再把规则改成按估计值触发。若新天气下越线率超标或新数据否定增长曲线，就应重估或暂停。','回到第一网，找出实际捕捞与允许捕捞的差别，并用自己的话解释为何不能只报一个数字。',
+[['建议配额 H','吨',12,32,1],['低于此值停捕 T','吨',0,130,5],['维持原天气的概率','%',10,95,5]],[['照旧执行',24,0,50],['低于 80 停捕',24,80,50],['连年坏天气',24,80,80]]]
+].map(([arc,name,q,book,topic,intro,explain,stage,formula,bounds,test,ask,ans,next,controls,presets],i)=>({i,arc,name,q,book,topic,intro,explain,stage,formula,bounds,test,ask,ans,next,controls,presets}));
+
+const range=(n,f=i=>i)=>Array.from({length:n},(_,i)=>f(i)), sum=a=>a.reduce((s,x)=>s+x,0), avg=a=>sum(a)/a.length;
+const fmt=(x,d=2)=>Number(x.toFixed(d)).toString(), pct=x=>fmt(100*x,1)+'%', num=x=>fmt(x,4);
+const U=x=>x*(1-x/200),G=x=>.5*U(x),D=[[20,10],[60,20],[100,26],[140,20],[180,10]],V=[[40,16],[80,24],[120,24],[160,16]];
+const fit=sum(D.map(([x,y])=>U(x)*y))/sum(D.map(([x])=>U(x)**2)),poly=x=>sum(D.map(([a,b])=>b*D.reduce((w,[z])=>a===z?w:w*(x-z)/(a-z),1)));
+const mae=(f,t=V)=>avg(t.map(([x,y])=>Math.abs(f(x)-y)));
+function series(x,h,n=20){let a=[x];while(a.length<=n)a.push(x=Math.max(0,x+G(x)-h));return a}
+function rng(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
+function sim(h,t,p,n,seed){
+ const rnd=rng(seed),traces=[],bins=range(10,()=>0);let total=0,fails=0,ending=0;
+ for(let i=0;i<n;i++){
+  let x=90,fall=false,good=rnd()<.5,track=[x];
+  for(let k=0;k<20;k++){
+   if(k&&rnd()>=p)good=!good;
+   let ready=x+(good?.6:.4)*U(x),c=x<t?0:Math.min(h,ready);
+   x=ready-c;total+=c;fall=fall||x<40;track.push(x)
+  }
+  if(i<24)traces.push(track);fails+=Number(fall);ending+=x;bins[Math.min(9,Math.floor(x/20))]++
+ }
+ return {traces,bins,total:total/20/n,fail:fails/n,fails,end:ending/n}
+}
+function lp(I){
+ const edges=[[1,0,0],[0,1,0],[2,1,I],[1,2,15],[1,1,12]];
+ const ok=(x,y)=>edges.every(([a,b,c],i)=>i<2?(a*x+b*y>=-1e-8):(a*x+b*y<=c+1e-8)),pts=[];
+ for(let [a,b,c] of edges)for(let [d,e,f] of edges){
+  let det=a*e-d*b;if(det<=0)continue;
+  let x=(c*e-f*b)/det,y=(a*f-d*c)/det;if(ok(x,y))pts.push([x,y])
+ }
+ pts.sort(([x,y],[u,v])=>Math.atan2(y-2,x-2)-Math.atan2(v-2,u-2));
+ const val=([x,y])=>5*x+4*y;let best=pts.reduce((a,b)=>val(a)>val(b)?a:b),integer=[0,0];
+ for(let i=0;i<=12;i++)for(let j=0;j<=12;j++)if(ok(i,j)&&val([i,j])>val(integer))integer=[i,j];
+ return {ok,pts,best,integer,val}
+}
+function euler(n){
+ let x=40,err=0,pts=[[0,x]];for(let i=1;i<=8*n;i++){
+ x+=G(x)/n;pts.push([i/n,x]);err=Math.max(err,Math.abs(x-200/(1+4*Math.exp(-.5*i/n))))}
+ return {pts,err,x}
+}
+function pair(x,y){
+ let a=[[0,x,y]],h=.025;const f=(x,y)=>[x*(.8-.04*y),y*(.02*x-.6)];
+ for(let k=1;k<=800;k++){
+ let u=f(x,y),v=f(x+h*u[0]/2,y+h*u[1]/2),w=f(x+h*v[0]/2,y+h*v[1]/2),z=f(x+h*w[0],y+h*w[1]);
+ x+=h*(u[0]+2*v[0]+2*w[0]+z[0])/6;y+=h*(u[1]+2*v[1]+2*w[1]+z[1])/6;a.push([k*h,x,y])
+ }return a
+}
+function metrics(i,[a,b,c],year=20,seed=42){
+ switch(i){
+ case 0:return [Math.min(a+b,c),Math.max(0,a+b-c)];
+ case 1:return [.8*(a/40)**3,80*(a/40)**3];
+ case 2:return [24,.3*a,G(a)];
+ case 3:return [sum(D.map(([x,y])=>(y-a*U(x))**2)),fit];
+ case 4:return [fit*U(a),poly(a),mae(x=>fit*U(x)),mae(poly)];
+ case 5:return [series(80-a,b)[year],series(120-a,b)[year]];
+ case 6:{let r=sim(a,0,.5,b,seed);return [r.fail,r.total,r.end]}
+ case 7:return [(a/100)**2, .5+.5*(2*a/100-1)**2];
+ case 8:return [Math.min(14,a),Math.min(14,a)+10];
+ case 9:{let l=lp(c);return [l.val(l.best),l.val(l.integer)]}
+ case 10:{let x=Math.max(0,16*a/100-6);return [x,a/10-x,a/10-x-b]}
+ case 11:return [6-a,2-a,a===2?4:1];
+ case 12:{let t=euler(a);return [t.x,t.err]}
+ case 13:return pair(a,b).at(-1).slice(1);
+ case 14:{let x=Math.max(b,(200+a)/2);return [x,G(x),.5*(x-a)*(1-x/200)]}
+ case 15:return [[24,0],[a,b]].flatMap(([h,t])=>{let x=sim(h,t,c/100,1000,seed);return [x.fail,x.total,x.end]})
+ }
+}
+
+function python(i,args,year=20,seed=42){
+let [a,b,c]=args;
+let w=[
+'B, G, H = @a, @b, @c\ncaught = min(H, B + G)\nprint(caught, B + G - caught)',
+'L = @a\nmass = .8 * (L / 40)**3\nprint(mass, mass * 100000 / 1000)',
+'B = @a\nprint(24, .3*B, .5*B*(1-B/200))',
+'print(sum((g - @a*u(x))**2 for x,g in D), r)',
+'from math import prod\ndef poly(x):\n    return sum(b*prod((x-c)/(a-c) for c,_ in D if c!=a)\n               for a,b in D)\nV = [(40,16),(80,24),(120,24),(160,16)]\ndef mae(f):\n    return sum(abs(y-f(x)) for x,y in V)/len(V)\nprint(r*u(@a), poly(@a), mae(lambda x:r*u(x)), mae(poly))',
+'def bay(B):\n    for _ in range(@y):\n        G = .5*B*(1-B/200)\n        B = max(0, B+G-@b)\n    return B\nprint(bay(80-@a), bay(120-@a))',
+'print(*run(@a, 0, .5, @b))',
+'p = @a/100\nq = 1\nfor _ in range(2):\n    q = q*p + (1-q)*(1-p)\nprint(p*p, q)',
+'north = min(14, @a)\nsouth = min(12, 10)\nprint(north, north + south)',
+'def best(step):\n    return max(5*x + 4*y for i in range(12*step+1)\n        for j in range(12*step+1)\n        for x,y in [(i/step, j/step)]\n        if 2*i+j<=@c*step and i+2*j<=15*step\n        and i+j<=12*step)\n# 本题所有顶点坐标的分母都整除 6\nprint(best(6), best(1))',
+'p = @a/100\nbase = max(0,10*p - 6*(1-p))\nvalue = 10*p-base\nprint(base, value, value-@b)',
+'f = @a\npay = [[(4,4),(0,6-f)],[(6-f,0),(2-f,2-f)]]\nn = sum(pay[i][j][0] >= pay[1-i][j][0] and\n        pay[i][j][1] >= pay[i][1-j][1]\n        for i in range(2) for j in range(2))\nprint(6-f, 2-f, n)',
+'from math import exp\nn, B, err = @a, 40, 0\nfor k in range(1,8*n+1):\n    B += .5*B*(1-B/200)/n\n    exact = 200/(1+4*exp(-.5*k/n))\n    err = max(err, abs(B-exact))\nprint(B, err)',
+'x,y,h = @a,@b,.025\ndef f(x,y):\n    return x*(.8-.04*y), y*(.02*x-.6)\ndef move(k,d):\n    return f(x+d*k[0],y+d*k[1])\nfor _ in range(800):\n    u = f(x,y)\n    v = move(u,h/2)\n    w = move(v,h/2)\n    z = move(w,h)\n    dx,dy = [h*(a+2*b+2*c+d)/6 for a,b,c,d in zip(u,v,w,z)]\n    x,y = x+dx,y+dy\nprint(x,y)',
+'c, M = @a, @b\nB = max(M,(200+c)/2)\ng = .5*B*(1-B/200)\nprint(B,g,g*(1-c/B))',
+'print(*run(24,0,@c/100,1000))\nprint(*run(@a,@b,@c/100,1000))'
+][i];
+if([3,4].includes(i))w='D = [(20,10),(60,20),(100,26),(140,20),(180,10)]\ndef u(x): return x*(1-x/200)\nr = sum(u(x)*y for x,y in D)/sum(u(x)**2 for x,y in D)\n'+w;
+if([6,15].includes(i))w='def run(H,T,p,n):\n    seed = @s\n    def uniform():\n        nonlocal seed\n        seed = (1664525*seed+1013904223) % 2**32\n        return seed / 2**32\n    fail = total = end = 0\n    for _ in range(n):\n        B, bad = 90, False\n        good = uniform() < .5\n        for k in range(20):\n            if k and uniform() >= p: good = not good\n            G = (.6 if good else .4)*B*(1-B/200)\n            C = 0 if B<T else min(H,B+G)\n            B = B+G-C\n            total += C\n            bad |= B<40\n        fail += bad\n        end += B\n    return fail/n, total/(20*n), end/n\n'+w;
+return w.replace(/@([abcys])/g,(_,k)=>({a,b,c,y:year,s:seed}[k]))
+}
+
+const blue='#64ccff',purple='#c1a4ff',ice='#ebf7ff',mint='#52ebbf',orange='#ffac70',muted='#9eb7ce',grid='#26394d';
+const svg=(w,h,body,desc)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${desc}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const group=(x,y,k,body,attr='')=>`<g transform="translate(${x} ${y}) scale(${k})" ${attr}>${body}</g>`;
+const pg=(p,c,stroke='none',width=1)=>`<polygon points="${p}" fill="${c}" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round"/>`;
+const path=(d,c='none',s='none',w=1,attr='')=>`<path d="${d}" fill="${c}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`;
+const ln=(x,y,u,v,c=grid,w=1,d='')=>path(`M${x} ${y} L${u} ${v}`,'none',c,w,d?`stroke-dasharray="${d}"`:'');
+const txt=(x,y,t,c=muted,size=15,align='middle',bold=500)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="${align}" font-weight="${bold}">${t}</text>`;
+const dot=(x,y,r,c,s='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`;
+const rect=(x,y,w,h,c,r=3,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${stroke}"/>`;
+const polyline=(ps,c,w=2,d='',op=1)=>path('M'+ps.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' '),'none',c,w,`stroke-dasharray="${d}" opacity="${op}"`);
+function fish(c){return path("M-9 0 Q0 -9 10 0 Q0 8 -9 0 L-14 5 L-13 -5Z",c)+dot(5,-.6,1.1,'#052135')}
+function island(side,B,mode='海湾'){
+ const rnd=rng(side?770:80),id='sea'+side,cc=side?purple:blue,sea=side?'#667bd4':'#1997bb',ink=mode==='线框',data=mode==='数据',sg=ink?'#559cb1':'none';
+ let body=`<defs>
+ <linearGradient id="${id}" x2="0.25" y2="1"><stop stop-color="${sea}"/><stop offset="1" stop-color="${side?'#324588':'#046388'}"/></linearGradient>
+ <linearGradient id="${id}deep" x2="0" y2="1"><stop stop-color="${side?'#283e81':'#0f6885'}"/><stop offset="1" stop-color="#081825"/></linearGradient>
+ <radialGradient id="${id}light"><stop stop-color="#ffd090" stop-opacity=".8"/><stop offset="1" stop-color="#ffb85f" stop-opacity="0"/></radialGradient></defs>`;
+ body+=`<ellipse cx="180" cy="228" rx="109" ry="11" fill="#05101d" opacity=".8"/>`;
+ const top="17,124 178,59 343,123 181,191",left="17,124 181,191 181,247 17,180",right="181,191 343,123 343,179 181,247";
+ body+=pg(left,`url(#${id}deep)`,sg)+pg(right,`url(#${id}deep)`,sg)+pg(right,'#0005',sg)+pg(top,`url(#${id})`,cc);
+ body+=path('M18 125L181 192L343 124','none',cc,1.8)+path('M18 179L181 246L343 178','none','#245173',1.2);
+ for(let j=1;j<=9;j++){
+  let q=j/10;
+  if(ink)body+=ln(17+161*q,124-65*q,181+162*q,191-68*q,'#80c4e2',.8)+ln(17+164*q,124+67*q,178+165*q,59+64*q,'#80c4e2',.8)+ln(17+164*q,124+67*q,17+164*q,180+67*q,sg,.8)+ln(181+162*q,191-68*q,181+162*q,247-68*q,sg,.8);
+ }
+ for(let j=0;j<55;j++){
+  let x=(rnd()-.5)*283,y=124+(rnd()-.5)*114*(1-Math.abs(x)/148),len=2+8*rnd();
+  body+=ln(178+x,y,178+x+len,y-len*.37,'#c2fbff75',.5+rnd())
+ }
+ let land=`<g stroke="${ink?'#a0c7e5':'none'}" stroke-width=".65" stroke-linejoin="round">`;
+ function p(pts,col){return `<polygon points="${pts}" fill="${ink?'#17314b':col}"/>`}
+ land+=p("52,107 83,91 110,89 131,77 160,75 181,81 184,95 158,109 141,108 111,123 78,120","#588392")
+ +p("52,107 55,95 105,70 131,62 141,76 164,71 181,81 157,98 110,116 76,113","#7998a5")
+ +p("55,95 95,76 106,65 136,63 168,68 180,80 155,93 132,92 107,107 80,106","#a0d4bc")
+ +p("89,99 101,75 139,74 164,84 135,91 108,104","#69aba3")
+ +p("55,95 78,105 79,119 52,107","#577188")+p("78,105 110,108 111,122 79,119","#8197a7")
+ +p("110,108 133,93 141,108 111,122","#44647c")+p("133,93 155,93 160,108 141,108","#698796")
+ +p("155,93 180,80 184,95 160,108","#385776")
+ +p("133,95 181,115 191,110 143,91","#edbd85")+p("133,95 181,115 181,119 133,99","#ac7467")+p("181,115 191,110 191,114 181,119","#835b57");
+ for(let j=0;j<8;j++)land+=ln(138+j*5.4,97+j*2.2,147+j*5.4,93+j*2.2,'#8f614f',.8);
+ for(let [x,y,k] of [[76,95,.84],[93,89,1.12],[106,89,.68],[161,80,.8],[122,96,.62]]){
+ land+=group(x,y,k,rect(-1.5,-10,3,11,'#866054')+p("-11,-4 0,-32 11,-4 0,0","#1e716f")+p("-11,-4 0,-32 0,0","#44bb9a")+p("-8,-14 0,-39 8,-14 0,-10","#52cfa2")+p("0,-39 8,-14 0,-10","#288d89"))
+ }
+ if(!side){
+ land+=group(133,77,.91,p("-15,0 -8,-46 8,-46 15,0 0,5","#fcf1d3")+p("0,5 0,-44 8,-46 15,0","#a4bdcc")+p("-13,-13 -11,-25 0,-22 12,-25 13,-13 0,-9","#fd704e")+p("0,-9 0,-22 12,-25 13,-13","#c24b43")+rect(-4,-6,7,9,'#304766')+rect(-11,-54,22,11,"#ffe59a")+rect(-14,-46,28,4,'#2f4d66')+p("-15,-54 0,-65 15,-54 0,-52","#ff815b")+ln(0,-64,0,-71,'#fff6c9',1.5)+dot(0,-49,24,`url(#${id}light)`));
+ }else{
+  function house(x,y,s){return group(x,y,s,p("-16,-18 0,-30 16,-18 16,1 -16,0","#ffdc9b")+p("16,1 38,-8 38,-28 16,-18","#d48b6d")+p("-20,-18 0,-35 22,-44 4,-26","#ff906c")+p("0,-35 22,-44 42,-28 17,-16","#f67562")+rect(-4,-10,8,11,'#384169')+rect(-12,-15,6,6,'#fff7c2')+p("21,-7 21,-15 30,-19 30,-11","#ffe59e"))}
+  land+=house(125,76,1)+house(105,95,.62)
+ }
+ land+='</g>';body+=side?`<g transform="translate(360 0) scale(-1 1)">${land}</g>`:land;
+ function boat(x,y,s){return group(x,y,s,pg("-35,0 -17,-7 32,0 6,11","#d2ebea")+pg("-35,0 6,11 32,0 20,11 5,16 -26,10","#ef7353")+pg("5,11 32,0 20,11 5,16","#c04748")+ln(-4,0,-4,-42,'#fff2d3',1.8)+pg("-6,-39 -6,-3 -28,-7","#fcda8a")+pg("-1,-32 22,-3 -1,1","#fff5d6")+pg("-5,-41 9,-39 -5,-35","#ff7951")+path("M-27 13l32 6 14-5",'none','#abecfc',1.4))}
+ body+=boat(side?110:247,123,.93);
+ let school='';
+ for(let j=0;j<40;j++){
+  let row=Math.floor(j/10),x=38+(j%10)*31.4+(row%2)*6+(rnd()-.5)*6,y=191-Math.abs(x-181)*.414+8+row*12+(rnd()-.5)*4;
+  let alpha=Math.max(0,Math.min(1,B/5-j%4*10-Math.floor(j/4)));
+  if(alpha>0)school+=group(x,y,.66+rnd()*.17,fish(j%5===0?'#ffe09a':'#c9f6ff'),`opacity="${alpha}"`)
+ }
+ body+=school;
+ if(data){
+ body+=pg(top,'#061f28eb')+pg(left,'#061f28eb')+pg(right,'#061f28eb');
+ for(let k=0;k<13;k++){
+ let x=39+k*23,base=235-Math.abs(180-x)*.41;
+ for(let j=0;j<6;j++)body+=txt(x,base-j*15,String(Math.floor(10*rnd())),j===5?ice:mint,12)
+ }
+ body+=rect(86,125,188,34,'#05171e')+txt(180,148,'B = '+fmt(B,4)+' t',mint,18,'middle',700)
+ }
+ return svg(360,256,body,(side?'西湾':'东湾')+'鱼量 '+fmt(B)+' 吨，鱼形符号表示约 5 吨');
+}
+
+const legend=(...labels)=>`<div class="legend">${labels.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+function plot({xmax=200,ymax=30,ymin=0,xlab='年初鱼量 / 吨',ylab='年净增 / 吨',height=318,lines=[],marks=[],guide=[],fill=[],xt=4,yt=4,extra,area=false}){
+ const w=680,h=height,L=54,R=w-24,T=37,F=h-37,X=x=>L+(R-L)*x/xmax,Y=y=>F-(F-T)*(y-ymin)/(ymax-ymin);
+ let code=`<defs><clipPath id="graphRect"><rect x="${L-1}" y="${T-1}" width="${R-L+2}" height="${F-T+2}"/></clipPath></defs>`+txt(18,18,ylab,muted,15,'start')+txt(R+4,18,xlab,muted,15,'end');
+ for(let j=0;j<=yt;j++){let y=ymin+(ymax-ymin)*j/yt;code+=ln(L,Y(y),R,Y(y),grid,.9,j?'4 5':'')+txt(L-10,Y(y)+5,fmt(y,1),muted,14,'end')}
+ for(let j=0;j<=xt;j++){let x=xmax*j/xt;code+=ln(X(x),T,X(x),F,grid,.8)+txt(X(x),F+23,fmt(x,1),muted,14)}
+ let core='';
+ for(let [points,c] of fill)core+=pg(points.map(([x,y])=>[X(x),Y(y)].join(',')).join(' '),c);
+ for(let [type,x,c=muted] of guide)core+=type==='v'?ln(X(x),T,X(x),F,c,1.5,'4 4'):ln(L,Y(x),R,Y(x),c,1.5,'4 4');
+ for(let [source,c,dash='',size=3,op=1] of lines){
+ let ps=(typeof source==='function'?range(201,j=>[j*xmax/200,source(j*xmax/200)]):source).map(([x,y])=>[X(x),Y(y)]);
+ if(area&&ps.length>1&&c.length===7&&!dash)core+=pg([...ps,[ps.at(-1)[0],F],[ps[0][0],F]].map(p=>p.join(',')).join(' '),c+'0e');
+ core+=polyline(ps,c,size,dash,op)}
+ let labels='';
+ for(let [x,y,c=ice,label='',r=5] of marks){
+ if(y<ymin||y>ymax||x<0||x>xmax)continue;labels+=dot(X(x),Y(y),r,c,'#081524',1.8);
+ if(label)labels+=txt(X(x)+(x>xmax*.79?-9:9),Y(y)+(Y(y)<T+19?23:-11),label,c,15,x>xmax*.79?'end':'start',650)
+ }
+ code+=`<g clip-path="url(#graphRect)">${core}</g>`+labels+(extra?extra(X,Y):'');
+ return `<div class="graph">${svg(w,h,code,ylab+' 与 '+xlab+' 的关系')}</div>`
+}
+const xy=a=>a.map((v,i)=>[i,v]);
+function bars(list,axis){
+ let max=Math.max(...list.map(x=>Math.abs(x[1])),1),neg=list.some(x=>x[1]<0),left=neg?346:157,scale=(neg?233:418)/max;
+ return svg(680,318,txt(25,34,axis,muted,16,'start')+list.map(([l,v,c],j)=>{
+ let y=65+j*237/list.length;
+ return txt(23,y+23,l,ice,18,'start')+rect(neg?195:157,y,neg?379:418,35,'#162737',4)+rect(Math.min(left,left+v*scale),y,Math.abs(v)*scale,35,c,4)+txt(650,y+24,fmt(v,3),c,21,'end',700)
+ }).join(''),axis)
+}
+function diagram(i,[a,b,c],m,alt,year,seed,mode){
+ let [u,v,w]=m,sub='',main='',last='';
+ const time={xmax:20,ylab:'年末存量 / 吨',xlab:'时间 / 年',ymax:200};
+ if(i===0){
+ main=bars([['年初存量',a,ice],['自然净增',b,blue],['实际捕走',u,orange],['年末存量',v,mint]],'同一年度的四笔账  /  吨')
+ }else if(i===1){
+ main=svg(680,320,[40,a].map((l,j)=>{let x=163+334*j,k=l/40;
+ return group(x,151,k*5,fish(j?mint:blue))+ln(x-59*k,196,x+59*k,196,j?mint:blue,1.5)+ln(x-59*k,190,x-59*k,202,ice)+ln(x+59*k,190,x+59*k,202,ice)+txt(x,226,l+' 厘米',ice,18)+txt(x,265,fmt(.8*k**3,4)+' 千克',j?mint:blue,22,'middle',700)+txt(x,45,j?'本次样本':'参照样本',muted,16)}).join(''),'鱼长与估算重量')
+ }else if(i===2){sub=legend([ice,'固定新增'],[purple,'等比例'],[blue,'有容量上限']);main=plot({ymax:60,lines:[[x=>24,ice,'6 6'],[x=>.3*x,purple],[G,blue]],marks:m.map((y,k)=>[a,y,[ice,purple,blue][k]]),guide:[['v',a,mint]]})}
+ else if(i===3){
+ let err=r=>sum(D.map(([x,y])=>(y-r*U(x))**2));
+ sub=alt?legend([mint,'手调位置'],[blue,'最小值']):legend([ice,'五次观测'],[blue,'模型预测'],[orange,'残差']);
+ main=alt?plot({xmax:.8,ymax:1800,xlab:'增长系数 r',ylab:'残差平方和 / 吨²',lines:[[err,blue]],marks:[[fit,err(fit),blue],[a,u,mint,'当前']]}):plot({ymax:40,lines:[[x=>a*U(x),blue],...D.map(([x,y])=>[[[x,y],[x,a*U(x)]],orange,'',3.5])],marks:D})}
+ else if(i===4){
+ sub=legend([blue,'容量模型'],[purple,'四次插值'],[ice,'训练点'],[mint,b?'留出点':'留出点已隐藏']);
+ main=plot({ymax:32,lines:[[x=>fit*U(x),blue],[poly,purple]],marks:[...D,...(b?V.map(([x,y])=>[x,y,mint,'',6]):[]),[a,u,blue],[a,v,purple]],guide:[['v',a]]})}
+ else if(i===5){
+ let A=series(80-a,b),B=series(120-a,b),x=A[year],y=B[year];
+ main=`<div class="world">${[x,y].map((z,j)=>`<div class="bay"><div class="baylabel" style="color:${j?purple:blue}"><span>${j?'西湾':'东湾'}</span><strong>${fmt(z)}<small> 吨</small></strong></div>${island(j,z,mode)}</div>`).join('')}</div>`;
+ let pts=b===25?[100]:b<=25?[100-Math.sqrt(10000-400*b),100+Math.sqrt(10000-400*b)]:[];
+ last=(alt?legend([mint,'自然净增'],[orange,'年度配额'],[ice,'交点']):legend([blue,'东湾'],[purple,'西湾'],[mint,'当前年份'],[muted,'风暴前 80 / 120 吨']))+(alt?plot({height:205,ymax:32,lines:[[G,mint],[()=>b,orange,'6 5']],marks:[...pts.map(z=>[z,b,ice,fmt(z,1)]),[x,G(x),blue,'',4],[y,G(y),purple,'',4]]}):plot({...time,height:205,ymax:Math.max(...A,...B)>160?200:160,lines:[[()=>80,'#80b7e27a','5 6',1.3],[()=>120,'#bdabf07a','5 6',1.3],[xy(A.slice(0,year+1)),blue],[xy(B.slice(0,year+1)),purple]],area:true,marks:[[year,x,blue],[year,y,purple]],guide:[['v',year,mint]]}));
+ }else if(i===6){
+ let r=sim(a,0,.5,b,seed);sub=legend([blue,'模拟路径 · 最多 24 条'],[ice,'每年都取平均系数'],[orange,'警戒线 40 吨']);
+ main=plot({...time,lines:[...r.traces.map(l=>[xy(l),blue,'',1.65,.42]),[xy(series(90,a)),ice,'6 5']],guide:[['h',40,orange]],fill:[[[[0,0],[20,0],[20,40],[0,40]],'#f87f4214']]})
+ }else if(i===7){
+ let points=range(11,j=>[j,50+50*(2*a/100-1)**j]);
+ sub=legend([blue,'第 t 年为歉年'],[orange,'从现在到第 t 年始终歉收']);
+ main=plot({xmax:10,ymax:100,xt:5,xlab:'从本年算起 / 年',ylab:'条件概率 / %',lines:[[points,blue],[range(11,k=>[k,100*(a/100)**k]),orange]],marks:[[2,100*u,orange],[2,100*v,blue]],guide:[['h',50,muted]]})
+ }else if(i===8){
+ let nodes=[[74,161,'渔场'],[335,66,'北港'],[335,257,'南港'],[608,161,'冷库']];
+ main=svg(680,320,[[0,1,14,1],[1,3,a,2],[0,2,12,2],[2,3,10,3]].map(([s,t,cap,h],k)=>{
+ let [x,y]=nodes[s],[xx,yy]=nodes[t],col=k<2?blue:purple,xx1=(x+xx)/2,yy1=(y+yy)/2;
+ return ln(x,y,xx,yy,col,alt?4:1+cap*.65)+rect(xx1-45,yy1-19,90,37,'#102031',10,col)+txt(xx1,yy1+6,alt?h+' 小时':cap+' 吨/日',col,16)
+ }).join('')+nodes.map(([x,y,l])=>dot(x,y,42,'#142e44','#4b7998')+txt(x,y+6,l,ice,18)).join(''),'从左向右的两条路径');
+ sub=legend([blue,'北线 · 3 小时'],[purple,'南线 · 5 小时'])
+ }else if(i===9){
+ let r=lp(c);sub=legend([blue,'冰'],[purple,'工时'],[ice,'供给'],[mint,'可行域与最优点'],[orange,'你的选择']);
+ main=plot({xmax:12,ymax:12,xlab:'鲜卖 / 吨',ylab:'加工 / 吨',fill:[[r.pts,'#42f7af29']],lines:[[x=>c-2*x,blue],[x=>(15-x)/2,purple],[x=>12-x,ice,'5 4']],marks:[[...r.best,mint,'',8],[a,b,orange,'',5]]})
+ }else if(i===10){
+ sub=legend([blue,'预报费前的完美信息价值'],[orange,'消息售价'],[mint,'当前概率']);
+ main=plot({xmax:100,ymax:5,xlab:'丰年概率 / %',ylab:'收益单位',lines:[[x=>x/10-Math.max(0,.16*x-6),blue],[x=>b,orange,'5 4']],marks:[[a,v,mint]],guide:[['v',a]]})
+ }else if(i===11){
+ let q=[[4,4],[0,6-a],[6-a,0],[2-a,2-a]];
+ main=svg(680,320,txt(256,30,'对方克制',ice,18)+txt(483,30,'对方抢捕',ice,18)+txt(78,115,'我方克制',ice,18)+txt(78,228,'我方抢捕',ice,18)+q.map(([x,y],j)=>{
+ let tx=256+j%2*227,ty=110+Math.floor(j/2)*113,ok=x>=q[j^2][0]&&y>=q[j^1][1];
+ return rect(tx-108,ty-52,216,103,ok?'#113933':'#17283b',8,ok?mint:grid)+txt(tx,ty+3,fmt(x)+'   ,   '+fmt(y),ok?mint:ice,26,'middle',650)+txt(tx,ty+31,ok?'双方都无须改选':'至少一方愿改选',ok?mint:muted,15)
+ }).join(''),'双船队收益矩阵，先我方后对方');sub=legend([mint,'纯策略均衡'],[ice,'收益顺序为我方、对方'])
+ }else if(i===12){
+ let r=euler(a);sub=legend([blue,'连续解析解'],[orange,'欧拉近似']);
+ main=plot({...time,xmax:8,ylab:'存量 / 吨',lines:[[x=>200/(1+4*Math.exp(-.5*x)),blue],[r.pts,orange,'5 4',2.5]],marks:a<=4?r.pts.map(([x,y])=>[x,y,orange,'',3]):[]})
+ }else if(i===13){
+ let tr=pair(a,b);sub=alt?legend([blue,'相轨迹'],[mint,'初始状态'],[orange,'平衡点']):legend([blue,'小鱼'],[purple,'捕食者']);
+ main=alt?plot({xmax:100,ymax:70,xlab:'小鱼指数',ylab:'捕食者指数',lines:[[tr.map(([,x,y])=>[x,y]),blue]],guide:[['h',20],['v',30]],marks:[[30,20,orange],[a,b,mint]]}):plot({...time,ymax:100,ylab:'数量指数',lines:[1,2].map(j=>[tr.map(p=>[p[0],p[j]]),j===1?blue:purple])})
+ }else if(i===14){
+ let J=x=>.5*(x-a)*(1-x/200);sub=legend([blue,'年产量 / 吨'],[mint,'净收益 / 单位'],[orange,'最低存量']);
+ main=plot({ymin:-10,ymax:30,xlab:'目标存量 / 吨',ylab:'年度值',lines:[[G,blue],[J,mint]],marks:[[100,25,blue],[u,w,mint,'最优 '+u]],guide:[['v',b,orange]],fill:[[[[0,-10],[b,-10],[b,30],[0,30]],'#ff946018']]})
+ }else{
+ let x=sim(24,0,c/100,1000,seed),y=sim(a,b,c/100,1000,seed),max=Math.max(...x.bins,...y.bins);
+ sub=legend([blue,'固定 24 吨'],[mint,'你的政策'],[ice,'白字表示两组相同']);
+ main=svg(680,300,txt(20,25,'第 20 年剩余鱼量分布 · 每格 20 吨',ice,16,'start')+txt(653,25,'路径数',muted,15,'end')+ln(35,249,647,249)+range(10,k=>{
+ let px=66+k*61;return txt(px,275,k*20+'+',muted,14)+[x,y].map((d,j)=>{let v=d.bins[k],h=v*155/max,h0=x.bins[k]*155/max,both=x.bins[k]===y.bins[k],close=Math.abs(h-h0)<18,off=j&&close?Math.max(0,h0-h+18):0;return rect(px-24+j*25,249-h,22,h,j?mint:blue,2)+(v&&(!both||!j)?txt(both?px:px-13+j*25,239-h-off,v,both?ice:j?mint:blue,13):'')}).join('')
+ }).join(''),'年末鱼量分布');
+ last=`<table><thead><tr><th>方案</th><th>越线率</th><th>年均实捕</th><th>期末均量</th></tr></thead><tbody>${[x,y].map((r,j)=>`<tr><td>${j?'你的政策':'固定配额'}</td><td>${pct(r.fail)}</td><td>${fmt(r.total)} 吨</td><td>${fmt(r.end)} 吨</td></tr>`).join('')}</tbody></table>`
+ }
+ return sub+main+last
+}
+
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),saved=(k,f)=>{try{return JSON.parse(localStorage.getItem('harbor16.'+k))??f}catch{return f}},storeLocal=(k,v)=>{try{localStorage.setItem('harbor16.'+k,JSON.stringify(v));return true}catch{return false}};
+let i=5,year=0,seed=42,alt=false,mode='海湾',p=[],tick=0,done=new Set(saved('done',[])),current=0,preview=true;
+const labels=['看收支','推算重量','比较三种解释','观察残差','新数据考试','双湾对照','随机天气模拟','连续歉年','港口运输','分配有限资源','信息值得买吗','船队的选择','缩小时间步','两群鱼的变化','产量与净收益','同天气，对照两种政策'];
+const other={3:['看损失曲线','回到数据'],5:['找平衡点','看时间线'],8:['看时间','看容量'],13:['看相图','看时间线']};
+const pylabels=['实际捕捞、年末存量（吨）','单鱼重量（千克）、总重（吨）','固定、正比、有容量限制的净增量（吨）','残差平方和、最优增长系数','取样点的两种预测、两种验证 MAE（吨）','当前年份的东湾、西湾存量（吨）','越线比例、年均实捕、期末平均存量','从今年开始连续三年歉收的条件概率、两年后恰是歉年的条件概率','北线容量、全港容量（吨/日）','连续、整吨两种约束下的最优收益','无消息时的最优收益、信息价值、买消息的净增益','我抢对方克制时我的收益、都抢时我的收益、纯策略均衡数','第八年期末值、全网格最大绝对误差（吨）','第 20 年的小鱼、捕食者指数','目标鱼量、产量、净收益','先固定后建议。各行输出越线比例、年均实捕、期末均量'];
+function go(n,start=false){
+ if(n<0||n>15)return;
+ stop();i=n;preview=start;let l=lessons[i];year=0;seed=42;alt=false;mode='海湾';current=0;p=l.presets[0].slice(1);
+ if($('modal').open)$('modal').close();
+ $('where').textContent=(preview?'开场实验  /  ':'')+'第 '+pad(i)+' 层  ·  '+arcs[l.arc];
+ $('q').textContent=l.q;$('situation').textContent=l.intro;$('ref').innerHTML=`<span>${l.topic}</span>教材 § ${l.book}`;
+ $('start').textContent=i===0?'回到开场实验':'从第 0 层开始';
+ $('scrub').hidden=i!==5;$('memo').hidden=i!==15;
+ $('controls').innerHTML=l.controls.map(([name,unit,min,max,step],k)=>`<label><span class="between">${name}<output id="out${k}"></output></span><input type="range" id="s${k}" min="${min}" max="${max}" step="${step}" aria-label="${name}"></label>`).join('');
+ l.controls.forEach((_,k)=>$('s'+k).oninput=e=>{stop();p[k]=+e.target.value;current=-1;if(i===5){$('feedback').textContent='现在是自选参数。点选答案会返回开场条件。';document.querySelectorAll('[data-g]').forEach(b=>b.className='')}render()});
+ $('presets').innerHTML='<small>三个小实验</small>'+l.presets.map(([title],k)=>`<button data-preset="${k}">${title}</button>`).join('');
+ $('side').innerHTML=`<div class="sidehead between"><span>${l.name}</span><span class="eyebrow">${pad(i)} / 15</span></div>
+ <p class="situation">${l.intro}</p>
+ ${i===5?`<div class="prompt"><b>先猜结局，再按播放</b><div class="guess">${['都能恢复','只有西湾','只有东湾','都无法恢复'].map((v,j)=>`<button data-g="${j}">${v}</button>`).join('')}</div><div id="feedback" aria-live="polite">按开场条件，20 年后达到风暴前存量的 95% 就算恢复。</div></div>`:''}
+ <div id="reading" class="readings"></div>
+ <div class="line"></div><div class="eyebrow">把数字代进去</div><div class="formula">${l.formula}</div><div class="live" id="live" aria-live="polite"></div>
+ <div class="line"></div><details ${i!==5?'open':''}><summary>怎么读这张图？</summary><p>${l.explain}</p></details>
+ <details><summary>试着解释</summary><p>${l.ask}</p><details class="answer"><summary>看参考解释</summary><p>${l.ans}</p></details></details>
+ <details><summary>模型的边界</summary><p>${l.bounds}</p></details>
+ <div class="actions"><button id="mark"></button><button class="primary" id="forward">${preview?'从第 0 层学起':i===15?'查看全程记录':'下一层 · '+lessons[i+1].name}</button></div>`;
+ $('forward').onclick=()=>preview?go(0):i===15?map():go(i+1);
+ $('mark').onclick=()=>{done.has(i)?done.delete(i):done.add(i);storeLocal('done',[...done]);progress()};
+ $('next').textContent=l.next;$('stage').innerHTML='<em>完整版分镜设想</em>　'+l.stage;
+ $('pylab').textContent='Python 3 · 无需外部库。输出依次为'+pylabels[i]+'。';
+ $('pybox').open=false;$('copy').textContent='复制代码';
+ $('message').value=saved('memo','');$('saved').textContent='可将本次参数、结果和建议一起导出。';
+ if(!start&&location.hash!=='#layer'+i)try{history.replaceState(null,'','#layer'+i)}catch{}
+ if(start)try{history.replaceState(null,'','#intro')}catch{}
+ progress();render();window.scrollTo(0,0)
+}
+function progress(){
+ $('progress').textContent='已学 '+done.size+' / 16';
+ $('mark').textContent=done.has(i)?'已学完 ✓':'标记学完';$('mark').className=done.has(i)?'on':'';
+ $('journey').innerHTML=lessons.map(l=>`<button data-layer="${l.i}" title="${l.name}" aria-label="第 ${l.i} 层 ${l.name}" class="${done.has(l.i)?'done ':''}${l.i===i?'on':''}">${pad(l.i)}</button>`).join('')
+}
+function slider(e,x){e.value=x;e.style.setProperty('--fill',100*(x-e.min)/(e.max-e.min)+'%')}
+function render(){
+ let l=lessons[i],[a,b,c]=p,m=metrics(i,p,year,seed),[u,v,w,z]=m;
+ const headhtml=`<b>${labels[i]}</b><div class="switch">${i===5?['海湾','线框','数据'].map(x=>`<button data-mode="${x}" class="${x===mode?'on':'flat'}">${x}</button>`).join(''):''}${other[i]?`<button data-alt="y">${other[i][+alt]}</button>`:''}${[6,15].includes(i)?`<button data-seed="y">换天气 · ${seed}</button>`:''}</div>`;
+ if($('scenehead').dataset.key!==headhtml){$('scenehead').innerHTML=headhtml;$('scenehead').dataset.key=headhtml}
+ l.controls.forEach(([,unit],k)=>{slider($('s'+k),p[k]);$('out'+k).textContent=i===4&&k===1?(p[k]?'已揭开':'隐藏'):p[k]+(unit?' '+unit:'')});
+ [...$('presets').querySelectorAll('button')].forEach((btn,k)=>btn.className=current===k?'on':'');
+ $('figure').innerHTML=diagram(i,p,m,alt,year,seed,mode);
+ if(i===5){
+ slider($('year'),year);$('clock').textContent='第 '+year+' 年';$('play').textContent=tick?'暂停':year===20?'重播':'播放';$('step').disabled=year===20;
+ }
+ let vals=[],live='';
+ switch(i){
+ case 0:vals=[['实际捕走',u+' 吨',orange],['年末剩下',v+' 吨',mint]];live=`${a} + ${b} − ${u} = ${v} 吨。${c>u?'配额比现有鱼量多 '+(c-u)+' 吨。':'实捕达到配额。'}`;break;
+ case 1:vals=[['每条鱼',num(u)+' kg',blue],['十万条鱼',fmt(v)+' 吨',mint]];live=`长度是参照鱼的 ${fmt(a/40,3)} 倍，重量是 ${num((a/40)**3)} 倍。`;break;
+ case 2:vals=[['固定',u+' 吨',ice],['等比例',fmt(v)+' 吨',purple],['有容量上限',num(w)+' 吨',blue]];live=`按容量模型，${a} 吨时环境还剩 ${pct(1-a/200)} 的增长空间。`;break;
+ case 3:vals=[['残差平方和',fmt(u,4),orange],['最优 r',fmt(v,5),mint]];live=`在 100 吨处预测 ${num(a*50)} 吨，观测 26 吨，残差为 ${num(26-a*50)} 吨。`;break;
+ case 4:vals=[['容量模型',num(u)+' 吨',blue],['四次插值',num(v)+' 吨',purple]];live=b?`四个留出点的平均绝对误差分别为 ${num(w)} 和 ${fmt(z)} 吨。`:'先想一想哪条线会在新数据上胜出，再揭开留出点。';break;
+ case 5:{
+ let g=x=>Math.max(0,x+G(x)-b)-x;
+ live=alt?(b>25?'配额高于最大年度净增量，没有正交点。':b===25?'两条线在 100 吨处相切，略低于它时会继续下滑。':b===0?'没有捕捞。只要有鱼，存量就会逐渐趋向 200 吨。':`两处正平衡为 ${fmt(100-Math.sqrt(10000-400*b))}、${fmt(100+Math.sqrt(10000-400*b))} 吨。`)+` 曲线上彩点是当前两湾。`:
+ [u,v].map((x,j)=>`${j?'西':'东'}湾　${fmt(x,3)} + ${fmt(G(x),3)} − ${fmt(Math.min(b,x+G(x)),3)} ≈ ${fmt(x+g(x),3)} 吨`).join('<br>')+`<br><span class="small">从第 ${year} 年推算下一年 · 一枚鱼形约 5 吨</span>`;
+ if(year===20)live+=`<br>20 年后，${u<.00001?'东湾已捕空':`东湾剩 ${fmt(u)} 吨`}，${v<.00001?'西湾已捕空':`西湾剩 ${fmt(v)} 吨`}。`;
+ break}
+ case 6:vals=[['曾跌破 40 吨',pct(u),orange],['年均实捕',fmt(v)+' 吨',mint],['期末均量',fmt(w)+' 吨',ice]];live=`${b} 次里有 ${Math.round(u*b)} 次越线。对照组每年取 r = 0.5，20 年后剩 ${fmt(series(90,a)[20])} 吨。`;break;
+ case 7:vals=[['三年连坏',pct(u),orange],['两年后为坏',pct(v),blue]];live=`已知今年坏，${a}% × ${a}% = ${pct(u)}。两年后恰是坏年还包含中间好转再变坏。`;break;
+ case 8:vals=[['北线',u+' 吨/日',blue],['南线','10 吨/日',purple],['最大流',v+' 吨/日',mint]];live=`北线受${a===14?'前后两段':a<14?'后段':'前段'}限制。每天要送 20 吨，${v<20?'还差 '+(20-v)+' 吨。':'两条线一起够用。'}`;break;
+ case 9:{let r=lp(c),ok=r.ok(a,b);vals=[['你的收益',ok?String(5*a+4*b):'不可行',ok?mint:orange],['整吨最优',fmt(v),ice],['连续最优',fmt(u),blue]];live=`冰 ${2*a+b}/${c}，工时 ${a+2*b}/15，原料 ${a+b}/12。<br>整吨最优可取 (${r.integer.join(', ')})，连续最优可取 (${r.best.map(x=>fmt(x)).join(', ')})。`;break}
+ case 10:vals=[['无预报',fmt(u),blue],['消息价值',fmt(v),ice],['净增益',fmt(w),w<0?orange:mint]];live=`完美消息最多值 ${fmt(v)}。${Math.abs(w)<1e-8?'买与不买期望相同。':w>0?'按期望收益看，值得买。':'消息太贵。'}`;break;
+ case 11:vals=[['单独抢捕所得',fmt(u),ice],['都抢时各得',fmt(v),orange],['纯策略均衡',w+' 个',mint]];live=`抢捕相对克制的收益差为 ${fmt(2-a)}。${a===2?'四个格子都没有单独改变的严格收益。':a>2?'克制成为严格优势策略。':'抢捕成为严格优势策略。'}`;break;
+ case 12:vals=[['第 8 年',fmt(u,3)+' 吨',blue],['最大绝对误差',fmt(v,4)+' 吨',orange]];live=`一步走 1/${a} 年，累计 ${8*a} 步。第 8 年连续解为 ${fmt(200/(1+4*Math.exp(-4)),3)} 吨。`;break;
+ case 13:vals=[['第 20 年小鱼',fmt(u),blue],['第 20 年捕食者',fmt(v),purple]];live=`初始变化率为 (${num(a*(.8-.04*b))}, ${num(b*(.02*a-.6))})。同时为零才是平衡。`;break;
+ case 14:vals=[['目标存量',u+' 吨',mint],['年产量',fmt(v)+' 吨',blue],['年净收益',fmt(w),ice]];live=`无保护线时收益峰在 ${(200+a)/2} 吨。${u>(200+a)/2?'保护线抬高了最优目标。':'保护线没有推高最优目标。'}`;break;
+ case 15:{let diff=m[4]-v;
+ live=`${m[3]<=.05?'在这批模拟中通过 5% 风险筛选。':'越线率高于 5%，需要修改方案。'} 相对固定配额，年均实捕${Math.abs(diff)<.00001?'不变':(diff>0?'增加 ':'减少 ')+fmt(Math.abs(diff),3)+' 吨'}。`;
+ $('evidence').textContent=`年初 90 吨，配额 ${a} 吨，低于 ${b} 吨停捕。天气延续概率 ${c}%，种子 ${seed}。1000 次、每次 20 年，固定配额越线率 ${pct(u)}，年均实捕 ${fmt(v,3)} 吨。我的方案越线率 ${pct(m[3])}，年均实捕 ${fmt(m[4],3)} 吨。`+live;break}
+ }
+ $('reading').hidden=!vals.length;$('reading').innerHTML=vals.map(([k,v,c])=>`<div class="reading" style="--color:${c}">${k}<b>${v}</b></div>`).join('');
+ $('live').innerHTML=live;$('py').textContent=python(i,p,year,seed);$('pyout').textContent='核对值　'+(i===4&&!b?'揭开留出点后显示':m.map(x=>fmt(x,6)).join('　'))
+}
+function stop(){if(tick)clearInterval(tick);tick=0}
+$('play').onclick=()=>{
+ if(tick)stop();else{if(year===20)year=0;tick=setInterval(()=>{year++;if(year>=20)stop();render()},430)}render()
+};
+$('step').onclick=()=>{stop();year=Math.min(20,year+1);render()};
+$('year').oninput=e=>{stop();year=+e.target.value;render()};
+$('start').onclick=()=>i===0?go(5,true):go(0);
+$('open').onclick=map;$('close').onclick=()=>$('modal').close();
+function show(title,content){stop();if(i===5)render();$('dt').textContent=title;$('dc').innerHTML=content;$('modal').showModal();$('modal').scrollTop=0}
+function map(){
+ show('课程地图 · '+done.size+' / 16',`<p class="bodycopy">先开一网，最后替渔港定一条可以撤回的规则。每层都能独立试算，建议先看开场实验，再从第 0 层依次往下走。</p><div class="actions"><button data-intro="1">重看开场</button><button class="primary" data-layer="${lessons.find(l=>!done.has(l.i))?.i??15}">继续学习</button></div>`+arcs.map((arc,j)=>`<h3>${arc}</h3>`+lessons.filter(l=>l.arc===j).map(l=>`<button class="route ${i===l.i?'on':''}" data-layer="${l.i}"><span class="num">${pad(l.i)}</span><span>${l.q} ${done.has(l.i)?'✓':''}<small>${l.topic}</small></span><small>§ ${l.book}</small></button>`).join('')).join(''))
+}
+$('info').onclick=()=>show('教材与设计来源',`<p class="bodycopy">本讲义按《数学建模》原书第 5 版的<a target="_blank" rel="noopener" href="https://www.cmpedu.com/books/book/2052577.htm">中译本目录</a>重组，以第 13.4 节的渔业问题为线索。<a target="_blank" rel="noopener" href="https://www.cengage.com/c/a-first-course-in-mathematical-modeling-5e-giordano-fox-horton/9781285050904">英文版目录</a>另列第 14、15 章，拓展活动详见配套方案。</p><h3>三份课程设计</h3>${['kxb-to-transformer','bandit-to-rlhf','coin-to-graph'].map((x,j)=>`<p><a target="_blank" rel="noopener" href="https://github.com/wuliubao/${x}/blob/main/docs/plan.md">${x}</a>　${['一次只改一条规则','同一批天气横向比较','同一群鱼，先猜再揭晓'][j]}</p>`).join('')}<h3>画面与数据</h3><p class="bodycopy">参照 <a href="https://github.com/wuliubao/skills/tree/fd1329341be65a6a673b92f9c155c9d322319835" target="_blank" rel="noopener">五套设计</a>安排场景、数据与图形。本讲义用离线矢量示意图，未加载 Three.js 组件。参数与数据均为原创教学设定，不作为实际管理建议。学习标记与听证笔记仅尝试保存在本机浏览器中。</p>`);
+document.addEventListener('click',e=>{
+ let btn=e.target.closest('button');if(!btn)return;let d=btn.dataset;
+ if('layer'in d)go(+d.layer);else if(d.intro)go(5,true);
+ else if('preset'in d){stop();current=+d.preset;p=lessons[i].presets[current].slice(1);year=0;seed=42;if(i===5){alt=false;mode='海湾';$('feedback').textContent='可拖到第 20 年比较。预测题按开场条件计算。';document.querySelectorAll('[data-g]').forEach(b=>b.className='')}render()}
+ else if(d.mode){mode=d.mode;render();document.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})}
+ else if(d.alt){alt=!alt;render();document.querySelector('[data-alt]').focus({preventScroll:true})}
+ else if(d.seed){seed=seed===42?97:seed===97?2026:42;render();document.querySelector('[data-seed]').focus({preventScroll:true})}
+ else if('g'in d){stop();p=[5,24];year=20;current=0;alt=false;mode="海湾";render();document.querySelectorAll('[data-g]').forEach(b=>b.className=b===btn?'on':'');$('feedback').textContent=(d.g==='1'?'猜对了。':'只有西湾达标。')+'东湾归零，西湾回到 119.31 吨。点「找平衡点」，看 80 吨左右的收支。'}
+});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('py').textContent);$('copy').textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents($('py'));let s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}};
+$('message').oninput=()=>{$('saved').textContent=storeLocal('memo',$('message').value)?'已记在本机浏览器。':'请及时导出记录。'};
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# 渔港听证记录\n\n'+$('evidence').textContent+'\n\n'+$('message').value+'\n\n## 实验假设\n\n'+lessons[15].bounds+' 初始丰歉各半，增长系数分别为 0.6 与 0.4。越线指 20 年中有任一年末存量严格低于 40 吨。数据为教学模拟。\n\n```python\n'+$('py').textContent+'\n```\n'],{type:'text/markdown;charset=utf-8'}));a.download='Harbor-Decision.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+function fromHash(){let k=location.hash.match(/^#layer(\d{1,2})$/);if(k&&+k[1]<=15)go(+k[1]);else go(5,true)}
+window.addEventListener('hashchange',fromHash);fromHash();
+
+</script></body></html>
