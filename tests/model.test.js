@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -165,4 +165,73 @@ test('第 4 层 · 用对称多项式独立核对插值与外推区间',()=>{
     for(const x of [fitValue,interpolated])assert.ok(x>=0&&x<=32);
   }
   assert.deepEqual(predict(0),predict(200))
+});
+
+test('第 6 层 · 复现讲义，按路径统计越线且不重复计数',()=>{
+  const ten=weatherStudy(24,10),all=weatherStudy(24,1000);
+  assert.equal(ten.fails,1);
+  assert.equal(ten.traces[2].first,16);
+  assert.equal(ten.traces[2].stocks.filter(b=>b<40).length,5);
+  close(ten.meanCatch,23.936366272514746);
+  close(ten.meanEnd,83.74801429516052);
+  assert.equal(all.fails,112);
+  close(all.risk,.112);
+  close(all.meanCatch,23.67188289920965);
+  close(all.meanEnd,92.61085097728088);
+  close(all.average.end,108.40577368133233);
+  assert.deepEqual(all.traces.slice(0,10),ten.traces);
+  assert.deepEqual(all.series[0],ten.series[0]);
+  assert.equal(all.traces.length,24);
+  assert.equal(all.series[9].fails,13);
+  assert.equal(weatherPath(50,[0]).first,0);
+  const empty=weatherPath(120,[.4,.6]);
+  assert.equal(empty.first,1);
+  assert.deepEqual(empty.stocks,[90,0,0]);
+  close(empty.total,109.8)
+});
+
+test('第 6 层 · 配额共用天气，零次越线与最坏情形分开验证',()=>{
+  const high=weatherStudy(24,1000),low=weatherStudy(20,1000),rare=weatherStudy(21,1000);
+  const next=weatherStream(42);
+  for(const [j,t] of low.traces.entries()){
+    assert.deepEqual(t.rates,next());
+    assert.deepEqual(t.rates,high.traces[j].rates);
+    t.stocks.forEach((b,i)=>assert.ok(b>=low.worst.stocks[i]&&b>=high.traces[j].stocks[i]))
+  }
+  assert.equal(low.fails,0);
+  close(low.meanCatch,20);
+  close(low.meanEnd,142.75734016926017);
+  close(low.worst.end,83.60036853107341);
+  assert.equal(rare.fails,0);
+  close(rare.worst.end,28.67022139460566);
+  assert.ok(rare.worst.first>0)
+});
+
+test('第 6 层 · 所有种子、整数配额和样本刻度逐年独立复算',()=>{
+  for(const seed of [42,97,2026])for(let h=12;h<=30;h++){
+    const study=weatherStudy(h,1000,seed);
+    let state=seed,fails=0,total=0,end=0;
+    const coin=()=>((state=(1664525*state+1013904223)%2**32)<2**31);
+    assert.equal(study.series.length,100);
+    for(let i=1;i<=1000;i++){
+      let b=90,good=coin(),hit=false;
+      for(let year=1;year<=20;year++){
+        if(year>1&&!coin())good=!good;
+        const available=b+(good?.6:.4)*(b*(1-b/200));
+        total+=Math.min(available,h);
+        b=Math.max(0,available-h);
+        if(b<40)hit=true
+      }
+      if(hit)fails++;
+      end+=b;
+      if(i%10===0){
+        const row=study.series[i/10-1];
+        assert.equal(row.n,i);
+        assert.equal(row.fails,fails);
+        close(row.risk,fails/i);
+        close(row.meanCatch,total/(20*i));
+        close(row.meanEnd,end/i)
+      }
+    }
+  }
 });

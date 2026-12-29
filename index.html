@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再对照两座海湾的长期变化。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,10 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="riskPlot" hidden>
+     <svg aria-hidden="true"></svg>
+     <div id="riskMarker" role="slider" tabindex="0"></div>
+    </div>
     <div id="bayPlot" hidden>
      <svg aria-hidden="true"></svg>
      <div id="bayNames"><span>东湾 <b id="eastStock"></b> 吨</span><span>西湾 <b id="westStock"></b> 吨</span></div>
@@ -41,6 +45,10 @@
     </div>
     <div class="hud"><div><span class="hudlabel" id="hudlabel"></span><div class="hudvalue" id="hudvalue"></div></div>
      <div class="tools">
+      <div id="riskTools" hidden>
+       <button id="riskDepth" aria-pressed="false">三维展开</button>
+       <button id="riskSeed" title="切换种子，生成另一组天气">换天气 · 42</button>
+      </div>
       <div id="validationTools" hidden>
        <div role="group" aria-label="选择对比的模型" id="lenses"><button data-lens="-1">对比</button><button data-lens="0">容量模型</button><button data-lens="1">四次插值</button></div>
        <button id="reveal">揭开四点</button>
@@ -58,6 +66,19 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="riskStrip" hidden>
+    <div id="riskTracks">
+     <div class="riskTrackHead">
+      <label>路径<select id="riskSelect" aria-label="选择模拟路径"></select></label>
+      <button id="riskFind">找越线</button>
+      <span id="weatherInfo"></span>
+     </div>
+     <div id="weatherYears" role="group" aria-label="所选路径的二十年天气"></div>
+    </div>
+    <div id="riskSizes" hidden>
+     <button data-count="10"></button><button data-count="100"></button><button data-count="1000"></button>
+    </div>
    </div>
    <div id="bayStrip" hidden>
     <div id="bayTransport">
@@ -81,6 +102,10 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="riskStats" hidden>
+    <table aria-label="随机模拟统计"><thead id="riskColumns"></thead><tbody id="riskRows"></tbody></table>
+    <p id="riskNote"></p>
+   </section>
    <section id="bayResults" hidden>
     <table aria-label="双湾年度收支，单位为吨"><thead><tr><th>单位 · 吨</th><th>东湾</th><th>西湾</th></tr></thead><tbody id="bayRows"></tbody></table>
     <p id="bayNote"></p>
@@ -104,6 +129,12 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="riskMath" hidden><summary>为什么 1,000 次都没越线，仍要再算一步？</summary>
+   <p>每条路径从 90 吨开始，独立抽取 20 年天气。丰年和歉年各有一半机会。先用 G = rB(1 − B/200) 算净增量，再捕走配额与现有鱼量中较小的一个。只要任一年末 B &lt; 40，这条路径就计一次。恰好 40 吨不算，连续越线也只算一次。</p>
+   <p>把年配额设成 21 吨、种子设成 42，跑 1,000 次。样本中没有越线，但如果连续 20 年都是歉年，最后只剩约 28.67 吨。仅这一种天气序列就有 1/2²⁰ 的机会出现。</p>
+   <p>那 20 吨呢？在 0 到 200 吨之间，下一年的存量 max(0, B + rB(1 − B/200) − H) 随 B 和 r 都不会下降。因为 B(1 − B/200) 非负，而扣除配额前的鱼量对 B 的导数为 1 + r(1 − B/100)，最小也有 0.4。把负数截为零仍保持单调。因此每年都取较小的 r = 0.4 得到逐年的下界。年配额 20 吨时，这条路径的最低值约为 83.60 吨，足以证明在当前假设和 20 年内不会越线。换了初值、年限或天气模型就要重算。</p>
+   <p>为复现讲义，第一年掷一次公平硬币，以后每年独立掷硬币决定维持还是切换天气。两种结果各占一半，所以下一年是丰年的概率仍为一半。相同种子保留同一组天气，增加次数只在原样本后追加路径。</p>
+  </details>
   <details id="bayMath" hidden><summary>怎样判断小偏差会放大还是缩小？</summary>
    <p>记年初鱼量为 B，年配额为 H，单位都是吨。年净增量 G(B) = 0.5B(1 − B/200) = 25 − (B − 100)²/400。先增长，再捕捞，下一年的存量为 F(B) = max(0, B + G(B) − H)。只在第 0 年扣除一次风暴损失。</p>
    <p>捕得满时，令 G(B) = H 就能找出收支相抵的鱼量。H = 24 时，G(B) − 24 = −(B − 80)(B − 120)/400。低于 80 吨会继续减少，80 和 120 吨之间会增加，高于 120 吨又会减少。鱼不够捕时只捕到零，此后没有鱼可以繁殖。</p>
@@ -133,6 +164,7 @@
 <script src="harbor/fit.js"></script>
 <script src="harbor/validation.js"></script>
 <script src="harbor/bays.js"></script>
+<script src="harbor/risk.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>

@@ -292,3 +292,82 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  #baySamples button[data-stock]{font-size:12px;padding-inline:0}
  #baySamples #bayReturn{font-size:12px}
 }
+
+/* Layer 6: the path inspector and the cumulative risk chart share a frame. */
+.stage.risk{background:radial-gradient(ellipse at 45% 66%,#143851,#08192a 85%);container-type:inline-size}
+.risk .hud{inset:13px 20px auto;align-items:center}
+.risk .hud>div:first-child{display:flex;gap:9px;align-items:baseline}
+.risk .hudvalue{font-size:29px;color:var(--orange)}
+.risk .hudvalue small{color:inherit;margin-left:2px}
+.risk #legend,.risk #hint{bottom:8px}
+#riskTools{display:flex;gap:8px}
+#riskSeed{border-color:#308575;background:#103e3d;color:var(--mint)}
+#riskPlot{position:absolute;inset:0;touch-action:pan-y;cursor:ew-resize;user-select:none}
+#riskPlot.spread{cursor:grab;touch-action:none}
+#riskPlot svg{width:100%;height:100%;font:13px var(--mono);display:block;pointer-events:none}
+#riskPlot .readout,#riskPlot .halo{paint-order:stroke;stroke:#091d30;stroke-width:4px;stroke-linejoin:round}
+#riskPlot .readout{font-size:14px;font-weight:bold}
+#riskMarker{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:15px;height:15px;box-shadow:0 0 0 4px #c3e9ff24;background:#0b2439;border:3px solid white;cursor:ew-resize}
+#riskMarker:after{content:"";position:absolute;inset:-13px}
+#riskStrip{padding:11px 21px 13px;background:#0b1a2b;border-top:1px solid var(--line)}
+.riskTrackHead,.riskTrackHead label{display:flex;align-items:center;gap:9px;font-size:14px;color:#c9deeb}
+.riskTrackHead{flex-wrap:wrap;margin-bottom:10px}
+#riskSelect,#riskFind{border:1px solid #34516b;font:14px "Microsoft YaHei",sans-serif;color:#c9e0f2;border-radius:7px;padding:4px 9px;background:#13283b;height:31px}
+#riskFind{color:var(--orange);border-color:#805742;background:#332820}
+#weatherInfo{margin-left:auto;color:var(--mint);font:14px var(--mono)}
+#weatherYears,#riskSizes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+#weatherYears button{font-size:13px;gap:2px;padding:4px 0;display:grid;line-height:1.12;border-radius:5px;min-width:0}
+#weatherYears small{font:11px var(--mono);color:#b1c8d9}
+#weatherYears .goodYear{background:#103e40;border-color:#205450;color:#89f7d6}
+#weatherYears .poorYear{background:#202f4d;border-color:#34486a;color:#a5cfff}
+#weatherYears .crossed{box-shadow:inset 0 -3px #ffab66}
+#weatherYears [aria-pressed=true],#weatherYears button:hover{border-color:#f3fbff;color:white}
+#riskSizes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#riskSizes button{flex-wrap:wrap;padding:10px;font-size:14px;gap:10px}
+#riskSizes b{font:600 18px var(--mono)}
+#riskStats table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#riskStats th,#riskStats td{padding:6px 3px;border-bottom:1px solid var(--line);font:14px/1.55 var(--mono);color:#bad0e3;white-space:nowrap}
+#riskStats tr>:first-child{text-align:left}
+#riskStats tr>:nth-child(2){color:var(--mint)}
+#riskStats tr>:nth-child(3){color:#c79fff}
+#riskStats #riskNote{font-size:14px;line-height:1.65;color:#b4ccdc;margin-top:9px}
+#riskMath{grid-column:1/-1}
+@media(min-width:981px) and (max-width:1170px){.mast nav{gap:10px}.mast nav a{font-size:13px}.mast .brand{font-size:16px}}
+@media(max-width:840px){
+ .mast nav{justify-content:space-between;gap:0}
+ .mast nav a{font-size:0}
+ .mast nav a:before{content:attr(data-compact);font-size:clamp(11px,3vw,15px)}
+}
+@media(max-width:510px){
+ .mast nav a:before{font-size:clamp(11px,3vw,14px)}
+ .mast nav a:nth-child(2):before{content:'称重'}
+ .mast nav a:nth-child(3):before{content:'增长'}
+ .mast nav a:nth-child(5):before{content:'验证'}
+ .mast nav a:nth-child(6):before{content:'双湾'}
+}
+@media(max-width:650px){
+ .stage.risk{height:clamp(368px,94vw,430px)}
+ #riskStrip{padding:10px 12px}
+ #weatherYears{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .riskTrackHead{gap:6px}
+ #weatherInfo{font-size:12px}
+ #riskSizes button{padding:6px 0;font-size:13px;gap:4px}
+ #riskSizes b{font-size:15px}
+ #riskStats th,#riskStats td{font-size:13px}
+}
+@container (max-width:590px){
+ .risk .hud{inset-inline:12px}
+ .risk .hudvalue{font-size:24px}
+ .risk #hint{display:none}
+ .risk #legend{font-size:12px;left:10px;gap:10px}
+ #riskTools button{font-size:13px;height:30px}
+ #riskPlot svg,#riskPlot .readout{font-size:12px}
+}
+@container (max-width:425px){
+ .risk .hud{flex-direction:column;align-items:flex-start;gap:6px;top:9px}
+ .risk #legend{font-size:11px;left:8px;gap:6px}
+ .risk #legend i{margin-right:3px;width:6px;height:6px}
+ #riskPlot svg{font-size:11px}
+}
+@media(max-width:420px){#weatherInfo{width:100%;text-align:left}.riskTrackHead{margin-bottom:7px}}
+@media(max-width:350px){#riskStats th,#riskStats td{font-size:12px;padding-inline:1px}}

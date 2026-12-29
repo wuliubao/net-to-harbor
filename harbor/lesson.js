@@ -30,7 +30,12 @@
     intro:'两座海湾，年净增量原本相同。改变一次风暴的损失和每年的捕捞配额，看看第一年的差别，怎样改变二十年后的结局。',
     steps:['先猜','第一年','看结局','找平衡'],controls:[['一次损失','吨',0,30],['每年配额','吨',0,32]],
     cases:[['风暴过后',0,5,24],['没有风暴',0,0,24],['减捕 4 吨',0,5,20]],
-    limits:'两湾相互独立，没有迁入和放苗。增长系数取第 3 层估计值的近似值 0.5，容量各为 200 吨。风暴只扣一次。之后每年先自然增长，再按固定配额捕捞，最多捕到零。一个完整鱼形约代表 5 吨，尾数用缩小的鱼形表示。恢复标准只比较第 20 年与风暴前的存量，不衡量中途风险。'}
+    limits:'两湾相互独立，没有迁入和放苗。增长系数取第 3 层估计值的近似值 0.5，容量各为 200 吨。风暴只扣一次。之后每年先自然增长，再按固定配额捕捞，最多捕到零。一个完整鱼形约代表 5 吨，尾数用缩小的鱼形表示。恢复标准只比较第 20 年与风暴前的存量，不衡量中途风险。'},
+    {title:'平均年份能代表接下来 20 年吗？',label:'第 6 层　/　重来一千次',topic:'随机模拟与风险频率',
+    intro:'东湾从 90 吨重新出发。每年有一半机会是丰年（r = 0.6），一半是歉年（r = 0.4）。连续过 20 年，鱼量会跌破 40 吨吗？',
+    steps:['看天气','追路径','跑千次','比配额'],controls:[['每年配额','吨',12,30],['模拟次数','次',10,1000,10]],
+    cases:[['少量试跑',0,24,10],['重跑千次',2,24,1000],['少捕一些',3,20,1000]],
+    limits:'这是教学模拟。每年天气独立，丰歉概率各半。环境容量固定为 200 吨，没有外来补充。每条路径只观察 20 年，频率只估计这段时间内的越线风险。曲线最多展示前 24 条，统计使用当前指定的全部试验。增加次数能减小抽样波动，无法消除模型假设带来的偏差。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -308,6 +313,10 @@
       now.some(v=>v.short>0)?'捕不满配额时，只捕现有的鱼。归零后，即使继续给配额也无鱼可捕。':
       year===20?'点「找平衡」，看两湾起步时的增长能否抵消捕捞。':'收支均以吨计，计算时保留完整精度。'
   }
+  const riskLab=createRiskLab($('riskPlot'),()=>{stop();render()},n=>{
+    stop();p[1]=n;choice=-1;render()
+  });
+  function lesson6(){return riskLab.lesson(step,p)}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -324,6 +333,9 @@
     $('stage').classList.toggle('twins',layer===5);
     ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
     $('play').hidden=layer===5;
+    $('stage').classList.toggle('risk',layer===6);
+    ['riskPlot','riskStrip','riskTools','riskStats','riskMath'].forEach(id=>$(id).hidden=layer!==6);
+    riskLab.reset();if(layer===6)riskLab.enter(0,p,true);
     year=prediction=-1;probe=75;bayPlot.reset();
     $('calc').classList.toggle('compare',layer===4);
     ['validationPlot','validationTools','scores','validationMath'].forEach(id=>$(id).hidden=layer!==4);
@@ -441,7 +453,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -457,6 +469,7 @@
     if(layer===3)fitPanel(d.m);
     if(layer===4)validationPanel(d);
     if(layer===5){bayPanel(d);playLabel()}
+    if(layer===6)riskLab.panel(d);
     $('param0').textContent=layer===1&&step===3?'平均鱼长':l.controls[0][0];
     $('paramSlider0').setAttribute('aria-label',$('param0').textContent);
     l.controls.forEach(([,u,min,max],j)=>{
@@ -481,7 +494,7 @@
       [...$(parent).children].forEach((btn,j)=>{btn.classList.toggle('active',check(j));btn.setAttribute('aria-pressed',String(check(j)))})
     }
     mark('steps',j=>step===j);mark('choices',j=>choice===j);
-    mark('presets',j=>l.cases[j].slice(2).every((v,k)=>v===p[k])&&((layer!==1&&layer!==4)||l.cases[j][1]===step));
+    mark('presets',j=>(layer!==6||riskLab.isDefault())&&l.cases[j].slice(2).every((v,k)=>v===p[k])&&((layer!==1&&layer!==4)||l.cases[j][1]===step));
     $('back').disabled=step===0&&!layer;
     $('back').textContent=step===0&&layer?'回到第 '+(layer-1)+' 层':'上一步';
     $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
@@ -491,7 +504,7 @@
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -502,8 +515,10 @@
   new ResizeObserver(()=>{if(layer===3&&!scene)fitPlot.draw(lesson3().m,null)}).observe($('fitPlot'));
   new ResizeObserver(()=>{if(layer===4&&!scene)validator.draw(lesson4().m,null)}).observe($('validationPlot'));
   new ResizeObserver(()=>{if(layer===5&&!scene)bayPlot.draw(lesson5().m,null)}).observe($('bayPlot'));
-  function setStep(j){
+  new ResizeObserver(()=>{if(layer===6&&!scene)riskLab.draw(lesson6().m,null)}).observe($('riskPlot'));
+  function setStep(j,preset=false){
     const prior=step;step=j;
+    if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===5){
       choice=j===0?prediction:-1;
       if(j<3)year=[-1,1,20][j];else probe=80-p[0]
@@ -544,6 +559,7 @@
     let b=e.target.closest('button');if(!b)return;
     stop();const [,s,...values]=lessons[layer].cases[+b.dataset.case];
     p=values;choice=-1;
+    if(layer===6){setStep(s,true);return}
     if(layer===5){prediction=-1;probe=80-p[0];render();return}
     if(layer===3){render();return}
     setStep(s);scene?.home()

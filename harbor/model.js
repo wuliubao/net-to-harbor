@@ -91,7 +91,45 @@
     const offset=20*Math.sqrt(25-quota);
     return [100-offset,100+offset]
   }
-  const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings};
+  // Match the workbook's seeded weather stream. A fair coin either keeps
+  // or flips the preceding year, so both conditional probabilities are 1/2.
+  function weatherStream(seed){
+    const coin=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)<2147483648);
+    return function(){
+      let good=coin();
+      return Array.from({length:20},(_,j)=>{
+        if(j&&!coin())good=!good;
+        return good?.6:.4
+      })
+    }
+  }
+  function weatherPath(quota,rates){
+    const stocks=[90],catches=[];
+    let first=0,total=0;
+    for(const r of rates){
+      const b=stocks.at(-1);
+      const row=ledger(b,r*(b*(1-b/200)),quota);
+      stocks.push(row.end);catches.push(row.catchT);
+      total+=row.catchT;
+      if(!first&&row.end<40)first=catches.length
+    }
+    return {rates,stocks,catches,first,total,end:stocks.at(-1)}
+  }
+  function weatherStudy(quota,count,seed=42){
+    const weather=weatherStream(seed),traces=[],series=[];
+    let fails=0,total=0,end=0;
+    for(let i=1;i<=count;i++){
+      const path=weatherPath(quota,weather());
+      if(i<=24)traces.push(path);
+      if(path.first)fails++;
+      total+=path.total;end+=path.end;
+      if(i%10===0)series.push({n:i,fails,risk:fails/i,meanCatch:total/(20*i),meanEnd:end/i})
+    }
+    return {quota,count,seed,traces,series,fails,risk:fails/count,meanCatch:total/(20*count),meanEnd:end/count,
+      average:weatherPath(quota,Array(20).fill(.5)),worst:weatherPath(quota,Array(20).fill(.4))}
+  }
+  const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
+    weatherStream,weatherPath,weatherStudy};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);
