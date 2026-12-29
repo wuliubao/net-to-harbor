@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从一网鱼到一座渔港 · 数学建模实验室</title>
+<meta name="description" content="动手拖动海湾中的鱼量、捕捞配额和鱼的长度，在三维沙盘里学习存量、流量与几何相似。">
+<link rel="stylesheet" href="harbor/style.css">
+</head>
+<body>
+<header><div class="wrap mast">
+ <a class="brand" href="#layer0">
+ <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
+ 从一网鱼到一座渔港</a>
+ <nav><a href="#layer0" id="nav0">一网鱼</a><a href="#layer1" id="nav1">用尺子称重</a></nav>
+ <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
+</div></header>
+<main class="wrap">
+ <section class="opening"><div><div id="label" class="overline"></div><h1 id="question"></h1></div><p id="intro"></p></section>
+ <div class="columns">
+  <section class="lab">
+   <div class="stage" id="stage">
+    <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div class="hud"><div><span class="hudlabel" id="hudlabel"></span><div class="hudvalue" id="hudvalue"></div></div>
+     <div class="tools">
+      <button id="wire" title="切换结构线框" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5v10l-10 5L2 17ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5v10M17 4.5l-10 5v10"/></svg><span>线框</span></button>
+      <button id="camera" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 6.7M4 4v7h6"/></svg></button>
+      <button id="motion" title="暂停场景动效" aria-label="暂停场景动效"></button>
+     </div>
+    </div>
+    <span id="hint"></span>
+    <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
+    <div id="legend"></div>
+   </div>
+   <div class="timeline"><button id="play" class="primary" aria-label="播放步骤"></button><div class="steps" id="steps"></div></div>
+   <div class="controls"><div id="sliders"></div><div class="scenarios"><span>小实验</span><div id="presets"></div></div></div>
+  </section>
+  <aside class="lecture">
+   <div class="caption"><span id="topic"></span><span id="count"></span></div>
+   <h2 id="heading"></h2>
+   <p id="explain"></p>
+   <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
+   <section id="accounts"></section>
+   <section class="challenge"><span class="tag">想一想</span><p id="guess"></p><div id="choices"></div><div id="reply" role="status"></div></section>
+   <div class="footNav"><button id="back" class="quiet">上一步</button><button id="advance" class="primary">下一步</button></div>
+  </aside>
+ </div>
+ <div class="supplement">
+  <details><summary>用 Python 复算</summary><pre id="python"></pre><button id="copy">复制代码</button></details>
+  <details><summary>这个模型忽略了什么？</summary><p id="limits"></p></details>
+ </div>
+ <footer><span>《数学建模》原书第 5 版 · 教学模拟数据</span><a href="https://github.com/wuliubao/net-to-harbor">GitHub</a></footer>
+</main>
+<noscript>请启用 JavaScript 以运行交互实验。</noscript>
+<!-- Version-pinned upstream components. The offline build inlines the same files. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@nnviz--v1.1.0/plugins/nnviz/skills/nnviz-teaching-style/assets/nnviz.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@mvworld--v2.0.0/plugins/mvworld/skills/mvworld-env-style/assets/mvworld/mvworld.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@wireframe--v1.0.0/plugins/wireframe/skills/wireframe-render-style/assets/wireframe/wireframe.js"></script>
+<script src="harbor/model.js"></script>
+<script src="harbor/scene.js"></script>
+<script src="harbor/lesson.js"></script>
+</body></html>
