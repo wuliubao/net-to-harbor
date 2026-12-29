@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -232,6 +232,45 @@ test('第 6 层 · 所有种子、整数配额和样本刻度逐年独立复算'
         close(row.meanCatch,total/(20*i));
         close(row.meanEnd,end/i)
       }
+    }
+  }
+});
+
+test('第 7 层 · 三组预设，区分连续歉收、终点歉收与随机起点',()=>{
+  for(const [p,straight,back,either] of [[.5,.25,.25,.5],[.8,.64,.04,.68],[.2,.04,.64,.68]]){
+    const a=weatherMemory(p);
+    close(a.straight,straight);close(a.returning,back);close(a.either,either);
+    close(a.randomStart,straight/2);
+    close(a.years[0].streak,1);close(a.years[0].poor,1);
+    close(a.years[1].poor,p);
+    close(a.years[2].streak,straight)
+  }
+});
+
+test('第 7 层 · 枚举所有天气路径，逐年核对每个滑块刻度',()=>{
+  for(let n=10;n<=95;n+=5){
+    const p=n/100,{years}=weatherMemory(p);
+    assert.equal(years.length,11);
+    for(let t=0;t<=10;t++){
+      let total=0,poor=0,streak=0,stay=0,back=0;
+      // Bit j gives the weather in year j+1. The initial year is poor.
+      for(let mask=0;mask<2**t;mask++){
+        let prev=true,prob=1;
+        for(let j=0;j<t;j++){
+          const bad=(mask&(1<<j))===0;
+          prob*=bad===prev?p:1-p;
+          if(j===t-1&&bad){if(prev)stay+=prob;else back+=prob}
+          prev=bad
+        }
+        total+=prob;
+        if(prev)poor+=prob;
+        if(!mask)streak+=prob
+      }
+      const row=years[t];
+      assert.equal(row.t,t);close(total,1);close(row.poor,poor);close(row.streak,streak);
+      close(row.poor,.5+.5*(2*p-1)**t);
+      assert.ok(row.streak<=row.poor);
+      if(t){close(row.stay,stay);close(row.back,back)}
     }
   }
 });

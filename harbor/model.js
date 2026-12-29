@@ -128,8 +128,20 @@
     return {quota,count,seed,traces,series,fails,risk:fails/count,meanCatch:total/(20*count),meanEnd:end/count,
       average:weatherPath(quota,Array(20).fill(.5)),worst:weatherPath(quota,Array(20).fill(.4))}
   }
+  // Condition on a poor harvest at t=0. "Poor at t" allows a recovery;
+  // "poor throughout" follows just the all-poor branch.
+  function weatherMemory(p){
+    const flip=1-p;
+    const years=[{t:0,poor:1,streak:1}];
+    for(let t=1;t<=10;t++){
+      const prev=years[t-1],stay=prev.poor*p,back=(1-prev.poor)*flip;
+      years.push({t,stay,back,poor:stay+back,streak:prev.streak*p})
+    }
+    return {p,flip,years,straight:years[2].stay,returning:years[2].back,
+      either:years[2].poor,randomStart:.5*years[2].streak}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy};
+    weatherStream,weatherPath,weatherStudy,weatherMemory};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

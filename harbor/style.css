@@ -371,3 +371,73 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media(max-width:420px){#weatherInfo{width:100%;text-align:left}.riskTrackHead{margin-bottom:7px}}
 @media(max-width:350px){#riskStats th,#riskStats td{font-size:12px;padding-inline:1px}}
+
+/* Layer 7: weather transitions, paths and the two time series. */
+.stage.memory{container-type:inline-size;min-height:394px;background:radial-gradient(ellipse at 50% 58%,#173e55,#091a2c 78%)}
+.memory .hud{inset:13px 20px auto}
+.memory .hud>div:first-child{display:flex;gap:9px;align-items:baseline}
+.memory .hudvalue{font-size:28px;color:var(--blue)}
+.memory .hudvalue small{color:inherit;margin-left:1px}
+.memory #hint,.memory #legend{bottom:9px}
+#memoryPlot{position:absolute;inset:0;user-select:none}
+#memoryPlot.chart{cursor:ew-resize;touch-action:pan-y}
+#memoryPlot svg{width:100%;height:100%;font:15px var(--mono);display:block;pointer-events:none}
+#memoryPlot .halo,#memoryPlot .strong{paint-order:stroke;stroke:#0c2134;stroke-width:5px;stroke-linejoin:round}
+#memoryPlot .strong{font-size:17px;font-weight:600}
+#memoryPlot .big{font-size:30px;font-weight:bold}
+#memoryCursor{position:absolute;transform:translate(-50%,-50%);border:3px solid white;background:#0f293c;box-shadow:0 0 0 4px #bde5ff33;border-radius:50%;width:16px;height:16px}
+#memoryStrip{padding:12px 21px;border-top:1px solid var(--line);background:#0d1f30}
+#memoryStrip>div{display:flex;align-items:center;gap:12px}
+#memoryStrip button{height:35px;padding:4px 13px}
+#memoryYear{margin:0;min-width:0;flex:1}
+#memoryWhen{min-width:62px;text-align:center;font-size:15px}
+#memoryPaths button,#memoryStart button{flex:1}
+#memoryStats .row span{min-width:105px}
+#memoryStats .row b{min-width:85px}
+#memoryStats #memoryNote{font-size:14px;color:#bad3e2;margin-top:6px}
+#memoryMath{grid-column:1/-1}
+.mast .brand,.mast nav a{white-space:nowrap}
+@media(max-width:1480px){
+ .mast nav{gap:16px;padding-left:0}
+ .mast{gap:14px}
+ .mast nav a{font-size:14px}
+}
+@media(max-width:1260px){
+ .mast nav{gap:12px}
+ .mast nav a{font-size:0}
+ .mast nav a:before{content:attr(data-compact);font-size:14px}
+}
+@media(max-width:960px){
+ .mast nav{order:3;width:100%;justify-content:space-between;gap:0}
+ .mast nav a{padding-bottom:8px}
+ .mast{flex-wrap:wrap;padding-top:9px;gap:8px}
+}
+@media(max-width:540px){
+ .mast nav a:before{font-size:clamp(11px,3.2vw,14px)}
+ .mast nav a:nth-child(2):before{content:'称重'}
+ .mast nav a:nth-child(3):before{content:'增长'}
+ .mast nav a:nth-child(4):before{content:'拟合'}
+ .mast nav a:nth-child(5):before{content:'验证'}
+ .mast nav a:nth-child(6):before{content:'双湾'}
+ .mast nav a:nth-child(7):before{content:'千次'}
+ .mast nav a:nth-child(8):before{content:'天气'}
+ #memoryStrip{padding:10px}
+ #memoryStrip>div{gap:6px}
+ #memoryStrip button{font-size:13px;padding:4px 7px}
+ #memoryWhen{min-width:51px;font-size:13px}
+}
+@container (max-width:600px){
+ .memory .hud{inset:15px 12px auto}
+ .memory .hudvalue{font-size:23px}
+ .memory #hint{display:none}
+ #memoryPlot svg{font-size:13px}
+ #memoryPlot .strong{font-size:14px}
+}
+@container (max-width:420px){
+ .memory .hudlabel{font-size:12px;letter-spacing:0}
+ .memory .hudvalue{font-size:20px}
+ .memory .hud>div:first-child{gap:4px}
+ .memory.chartView .hudlabel{font-size:11px}
+ #memoryPlot svg{font-size:11px}
+ #memoryPlot .strong{font-size:12px}
+}

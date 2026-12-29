@@ -35,7 +35,12 @@
     intro:'东湾从 90 吨重新出发。每年有一半机会是丰年（r = 0.6），一半是歉年（r = 0.4）。连续过 20 年，鱼量会跌破 40 吨吗？',
     steps:['看天气','追路径','跑千次','比配额'],controls:[['每年配额','吨',12,30],['模拟次数','次',10,1000,10]],
     cases:[['少量试跑',0,24,10],['重跑千次',2,24,1000],['少捕一些',3,20,1000]],
-    limits:'这是教学模拟。每年天气独立，丰歉概率各半。环境容量固定为 200 吨，没有外来补充。每条路径只观察 20 年，频率只估计这段时间内的越线风险。曲线最多展示前 24 条，统计使用当前指定的全部试验。增加次数能减小抽样波动，无法消除模型假设带来的偏差。'}
+    limits:'这是教学模拟。每年天气独立，丰歉概率各半。环境容量固定为 200 吨，没有外来补充。每条路径只观察 20 年，频率只估计这段时间内的越线风险。曲线最多展示前 24 条，统计使用当前指定的全部试验。增加次数能减小抽样波动，无法消除模型假设带来的偏差。'},
+    {title:'坏年占比一样，连着坏三年也一样吗？',label:'第 7 层　/　天气会记住昨天吗',topic:'条件概率与状态转移',
+    intro:'今年是歉年。假如天气有 p 的概率延续到明年，丰年和歉年都遵守这个规律，连续歉收的风险会怎样变化？',
+    steps:['看转移','拆路径','看十年','换起点'],controls:[['维持概率 p','%',10,95,5]],
+    cases:[['独立年份',0,50],['更易连坏',0,80],['经常交替',0,20]],
+    limits:'只分丰年与歉年，下一年的天气只依赖今年。两种状态的维持概率相同且介于 0 和 1 之间。图中的概率描述天气，不代表鱼量。平稳时丰歉各占一半，短短十年却未必各占五年。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -317,6 +322,8 @@
     stop();p[1]=n;choice=-1;render()
   });
   function lesson6(){return riskLab.lesson(step,p)}
+  const memoryLab=createMemoryLab($('memoryPlot'),()=>{stop();choice=-1;render()});
+  function lesson7(){return memoryLab.lesson(step,p[0]/100)}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -333,6 +340,9 @@
     $('stage').classList.toggle('twins',layer===5);
     ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
     $('play').hidden=layer===5;
+    $('stage').classList.toggle('memory',layer===7);
+    ['memoryPlot','memoryStrip','memoryStats','memoryMath'].forEach(id=>$(id).hidden=layer!==7);
+    if(layer===7)memoryLab.enter(0);
     $('stage').classList.toggle('risk',layer===6);
     ['riskPlot','riskStrip','riskTools','riskStats','riskMath'].forEach(id=>$(id).hidden=layer!==6);
     riskLab.reset();if(layer===6)riskLab.enter(0,p,true);
@@ -453,14 +463,14 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
     $('hudlabel').textContent=label;$('hudvalue').innerHTML=`${val}<small>${unit}</small>`;
     $('heading').textContent=d.heading;$('explain').textContent=d.text;$('count').textContent=`0${step+1} / 04`;
     $('formula').textContent=d.formula;
-    if(layer<4)$('substitution').textContent=d.value;
+    if(layer<4||layer===7)$('substitution').textContent=d.value;
     const mx=layer===2?60:Math.max(1,...d.rows.map(r=>r[1]));
     $('accounts').classList.toggle('predictions',layer===2);
     $('accounts').innerHTML=d.rows.map(([n,v,c])=>`<div class="row" style="--color:${c}"><span>${n}</span><div class="line"><i style="width:${100*v/mx}%"></i></div><b>${fmt(v,layer===2?4:3)} 吨</b></div>`).join('');
@@ -470,6 +480,7 @@
     if(layer===4)validationPanel(d);
     if(layer===5){bayPanel(d);playLabel()}
     if(layer===6)riskLab.panel(d);
+
     $('param0').textContent=layer===1&&step===3?'平均鱼长':l.controls[0][0];
     $('paramSlider0').setAttribute('aria-label',$('param0').textContent);
     l.controls.forEach(([,u,min,max],j)=>{
@@ -498,13 +509,14 @@
     $('back').disabled=step===0&&!layer;
     $('back').textContent=step===0&&layer?'回到第 '+(layer-1)+' 层':'上一步';
     $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
+    if(layer===7)memoryLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -516,9 +528,11 @@
   new ResizeObserver(()=>{if(layer===4&&!scene)validator.draw(lesson4().m,null)}).observe($('validationPlot'));
   new ResizeObserver(()=>{if(layer===5&&!scene)bayPlot.draw(lesson5().m,null)}).observe($('bayPlot'));
   new ResizeObserver(()=>{if(layer===6&&!scene)riskLab.draw(lesson6().m,null)}).observe($('riskPlot'));
+  new ResizeObserver(()=>{if(layer===7&&!scene)memoryLab.draw(lesson7().m,null)}).observe($('memoryPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
+    if(layer===7){choice=-1;memoryLab.enter(step)}
     if(layer===5){
       choice=j===0?prediction:-1;
       if(j<3)year=[-1,1,20][j];else probe=80-p[0]
@@ -546,19 +560,24 @@
     $('play').innerHTML=icon(!timer);$('play').title=timer?'暂停步骤':'播放步骤';
     $('play').setAttribute('aria-label',$('play').title)
   }
+  function forward(){
+    if(layer===7&&step===1&&memoryLab.reveal()){choice=-1;render();return}
+    setStep(step+1)
+  }
   $('play').onclick=()=>{
     if(timer){stop();return}
-    if(step===3)setStep(0);else setStep(step+1);
-    if(step!==3)timer=setInterval(()=>{setStep(step+1);if(step===3)stop()},2500);
+    if(step===3)setStep(0);else forward();
+    if(step!==3)timer=setInterval(()=>{forward();if(step===3)stop()},2500);
     playLabel()
   };
   $('back').onclick=()=>{stop();if(step)setStep(step-1);else location.hash='layer'+(layer-1)};
-  $('advance').onclick=()=>{stop();if(step<3)setStep(step+1);else if(layer<lessons.length-1)location.hash='layer'+(layer+1);else openBook('#layer'+(layer+1))};
+  $('advance').onclick=()=>{stop();if(step<3)forward();else if(layer<lessons.length-1)location.hash='layer'+(layer+1);else openBook('#layer'+(layer+1))};
   $('steps').onclick=e=>{let b=e.target.closest('button');if(b){stop();setStep(+b.dataset.s)}};
   $('presets').onclick=e=>{
     let b=e.target.closest('button');if(!b)return;
     stop();const [,s,...values]=lessons[layer].cases[+b.dataset.case];
     p=values;choice=-1;
+    if(layer===7){render();return}
     if(layer===6){setStep(s,true);return}
     if(layer===5){prediction=-1;probe=80-p[0];render();return}
     if(layer===3){render();return}

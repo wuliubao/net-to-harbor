@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索歉年为什么会连续出现。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,10 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="memoryPlot" hidden>
+     <svg aria-hidden="true"></svg>
+     <div id="memoryCursor" role="slider" aria-label="从今年算起的年数" aria-valuemin="0" aria-valuemax="10" tabindex="0" hidden></div>
+    </div>
     <div id="riskPlot" hidden>
      <svg aria-hidden="true"></svg>
      <div id="riskMarker" role="slider" tabindex="0"></div>
@@ -67,6 +71,20 @@
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
    </div>
+   <div id="memoryStrip" hidden>
+    <div id="memoryTime">
+     <button id="memoryReset">回到今年</button>
+     <input type="range" min="0" max="10" step="1" value="1" aria-label="从今年算起的年数" id="memoryYear">
+     <output for="memoryYear" id="memoryWhen"></output>
+     <button id="memoryNext">走一年</button>
+    </div>
+    <div id="memoryPaths" role="group" aria-label="选择要查看的天气路径" hidden>
+     <button data-path="0">遮住明年</button><button data-path="1">只看连歉</button><button data-path="2">揭开两条路</button>
+    </div>
+    <div id="memoryStart" role="group" aria-label="怎样选第一年" hidden>
+     <button data-start="0">已知今年歉收</button><button data-start="1">随机挑一年</button>
+    </div>
+   </div>
    <div id="riskStrip" hidden>
     <div id="riskTracks">
      <div class="riskTrackHead">
@@ -102,6 +120,9 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="memoryStats" hidden aria-label="概率对照">
+    <div id="memoryBars"></div><p id="memoryNote"></p>
+   </section>
    <section id="riskStats" hidden>
     <table aria-label="随机模拟统计"><thead id="riskColumns"></thead><tbody id="riskRows"></tbody></table>
     <p id="riskNote"></p>
@@ -129,6 +150,12 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="memoryMath" hidden><summary>为什么两个相反的天气规律，会在两年后给出同一个数？</summary>
+   <p>记今年为第 0 年，已知今年歉收，所以 q₀ = 1。第 t 年歉收的概率记为 qₜ。下一年歉收有两种互斥的来路，原来歉收又保持，或者原来丰收转为歉收。沿一条路相乘，两条路的结果相加。</p>
+   <p>因此 qₜ₊₁ = pqₜ + (1 − p)(1 − qₜ)。两年后 q₂ = p² + (1 − p)²，交换 p 与 1 − p 只会交换两个加数。连续三年歉收只认第一条路，概率是 p²。</p>
+   <p>把等式两边都减去 ½，得到 qₜ₊₁ − ½ = (2p − 1)(qₜ − ½)。每走一年，偏离一半的量就乘一次 2p − 1。p 小于一半时偏差正负交替，大于一半时从同一侧靠近。因为 0 &lt; p &lt; 1，偏差最终趋于零。</p>
+   <p>如果从平稳状态随机选第一年，第一年歉收的概率为 ½，连续三年歉收的概率就是 ½p²。这个结论用到了丰歉两种天气的维持概率相同。实际渔场需要先检验这一假设。</p>
+  </details>
   <details id="riskMath" hidden><summary>为什么 1,000 次都没越线，仍要再算一步？</summary>
    <p>每条路径从 90 吨开始，独立抽取 20 年天气。丰年和歉年各有一半机会。先用 G = rB(1 − B/200) 算净增量，再捕走配额与现有鱼量中较小的一个。只要任一年末 B &lt; 40，这条路径就计一次。恰好 40 吨不算，连续越线也只算一次。</p>
    <p>把年配额设成 21 吨、种子设成 42，跑 1,000 次。样本中没有越线，但如果连续 20 年都是歉年，最后只剩约 28.67 吨。仅这一种天气序列就有 1/2²⁰ 的机会出现。</p>
@@ -165,6 +192,7 @@
 <script src="harbor/validation.js"></script>
 <script src="harbor/bays.js"></script>
 <script src="harbor/risk.js"></script>
+<script src="harbor/memory.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>
