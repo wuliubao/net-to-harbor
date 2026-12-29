@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="动手拖动海湾中的鱼量、捕捞配额和鱼的长度，在三维沙盘里学习存量、流量与几何相似。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，亲手检验三种鱼群增长模型。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav><a href="#layer0" id="nav0">一网鱼</a><a href="#layer1" id="nav1">用尺子称重</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0">一网鱼</a><a href="#layer1" id="nav1">用尺子称重</a><a href="#layer2" id="nav2">给增长画一条线</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,8 +21,13 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="growthPlot" hidden>
+     <svg id="axes" aria-hidden="true"></svg>
+     <div id="cursor" role="slider" tabindex="0" aria-label="取样线，年初鱼量（吨）" aria-valuemin="0" aria-valuemax="200"></div>
+    </div>
     <div class="hud"><div><span class="hudlabel" id="hudlabel"></span><div class="hudvalue" id="hudvalue"></div></div>
      <div class="tools">
+      <button id="split" hidden aria-pressed="false" aria-label="三维分层"><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>三维分层</span></button>
       <button id="wire" title="切换结构线框" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5v10l-10 5L2 17ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5v10M17 4.5l-10 5v10"/></svg><span>线框</span></button>
       <button id="camera" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 6.7M4 4v7h6"/></svg></button>
       <button id="motion" title="暂停场景动效" aria-label="暂停场景动效"></button>
@@ -59,6 +64,7 @@
 <script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@mvworld--v2.0.0/plugins/mvworld/skills/mvworld-env-style/assets/mvworld/mvworld.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/wuliubao/skills@wireframe--v1.0.0/plugins/wireframe/skills/wireframe-render-style/assets/wireframe/wireframe.js"></script>
 <script src="harbor/model.js"></script>
+<script src="harbor/growth.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>

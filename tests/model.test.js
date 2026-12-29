@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass } = require('../harbor/model.js');
+const { ledger, measure, mass, growth } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -30,5 +30,26 @@ test('全量尺 · 各半组比按均长估重多 3 L d² 项',()=>{
   for(let L=20;L<=80;L++)for(let n=1;n<=30;n++){
     close(measure(L,n,true).error,0.8*3*L*10**2/40**3*n*10);
     close(measure(L,n,false).stock,.8*(L/40)**3*n*10);
+  }
+});
+test('第 2 层 · 唯一观测、封闭空湾与环境容量',()=>{
+  assert.deepEqual(growth(80),{stock:80,values:[24,24,24],spread:0,closest:0});
+  assert.deepEqual(growth(0).values,[24,0,0]);
+  assert.deepEqual(growth(200).values,[24,60,0]);
+  assert.equal(growth(100).values[2],25);
+});
+test('第 2 层 · 区分三个模型要看最近的两种预测',()=>{
+  assert.deepEqual(growth(120),{stock:120,values:[24,36,24],spread:12,closest:0});
+  assert.deepEqual(growth(160),{stock:160,values:[24,48,16],spread:32,closest:8});
+});
+test('第 2 层 · 逐吨核对公式、峰值、预测间距和取样范围',()=>{
+  for(let B=0;B<=200;B++){
+    const {values:[f,p,g],spread,closest}=growth(B);
+    close(f,24);close(p,.3*B);close(g,.5*B*(1-B/200));
+    assert.ok(g>=0&&g<=25&&p>=0&&p<=60);
+    const gaps=[Math.abs(f-p),Math.abs(f-g),Math.abs(p-g)];
+    close(closest,Math.min(...gaps));close(spread,Math.max(...gaps));
+    assert.equal(closest>=24,B===200);
+    assert.equal(closest===0,[0,80,120].includes(B));
   }
 });
