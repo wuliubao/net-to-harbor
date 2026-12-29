@@ -40,7 +40,12 @@
     intro:'今年是歉年。假如天气有 p 的概率延续到明年，丰年和歉年都遵守这个规律，连续歉收的风险会怎样变化？',
     steps:['看转移','拆路径','看十年','换起点'],controls:[['维持概率 p','%',10,95,5]],
     cases:[['独立年份',0,50],['更易连坏',0,80],['经常交替',0,20]],
-    limits:'只分丰年与歉年，下一年的天气只依赖今年。两种状态的维持概率相同且介于 0 和 1 之间。图中的概率描述天气，不代表鱼量。平稳时丰歉各占一半，短短十年却未必各占五年。'}
+    limits:'只分丰年与歉年，下一年的天气只依赖今年。两种状态的维持概率相同且介于 0 和 1 之间。图中的概率描述天气，不代表鱼量。平稳时丰歉各占一半，短短十年却未必各占五年。'},
+    {title:'最快的航线，能运完所有鱼吗？',label:'第 8 层　/　渔船到岸',topic:'最短路与最大流',
+    intro:'渔场每天要往冷库送 20 吨鱼。两艘船分别经北港和南港出发。先看谁先到，再算一天最多运多少吨。',
+    steps:['比航时','装船','找瓶颈','试扩建'],controls:[['北线后段容量','吨/日',0,22]],
+    cases:[['窄码头',1,8],['刚好匹配',1,14],['继续扩建',1,20]],
+    limits:'航段单向通行，两条线没有共用运力。航时按单次行程计算，容量表示每天能通过的吨数。忽略等候、跨日库存和回程调度。每点一次加 1 代表每天多安排 1 吨。北线后段为 0 时，北线停航。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -324,6 +329,8 @@
   function lesson6(){return riskLab.lesson(step,p)}
   const memoryLab=createMemoryLab($('memoryPlot'),()=>{stop();choice=-1;render()});
   function lesson7(){return memoryLab.lesson(step,p[0]/100)}
+  const flowLab=createFlowLab($('flowPlot'),()=>{stop();choice=-1;render()},j=>{stop();setStep(j)});
+  function lesson8(){return flowLab.lesson(step,p[0])}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -340,6 +347,9 @@
     $('stage').classList.toggle('twins',layer===5);
     ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
     $('play').hidden=layer===5;
+    $('stage').classList.toggle('shipping',layer===8);
+    ['flowPlot','flowTools','flowStrip','flowStats','flowMath'].forEach(id=>$(id).hidden=layer!==8);
+    if(layer===8)flowLab.enter(0);
     $('stage').classList.toggle('memory',layer===7);
     ['memoryPlot','memoryStrip','memoryStats','memoryMath'].forEach(id=>$(id).hidden=layer!==7);
     if(layer===7)memoryLab.enter(0);
@@ -463,14 +473,14 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
     $('hudlabel').textContent=label;$('hudvalue').innerHTML=`${val}<small>${unit}</small>`;
     $('heading').textContent=d.heading;$('explain').textContent=d.text;$('count').textContent=`0${step+1} / 04`;
     $('formula').textContent=d.formula;
-    if(layer<4||layer===7)$('substitution').textContent=d.value;
+    if(layer<4||layer>=7)$('substitution').textContent=d.value;
     const mx=layer===2?60:Math.max(1,...d.rows.map(r=>r[1]));
     $('accounts').classList.toggle('predictions',layer===2);
     $('accounts').innerHTML=d.rows.map(([n,v,c])=>`<div class="row" style="--color:${c}"><span>${n}</span><div class="line"><i style="width:${100*v/mx}%"></i></div><b>${fmt(v,layer===2?4:3)} 吨</b></div>`).join('');
@@ -510,13 +520,14 @@
     $('back').textContent=step===0&&layer?'回到第 '+(layer-1)+' 层':'上一步';
     $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
     if(layer===7)memoryLab.panel(d);
+    if(layer===8)flowLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -529,10 +540,12 @@
   new ResizeObserver(()=>{if(layer===5&&!scene)bayPlot.draw(lesson5().m,null)}).observe($('bayPlot'));
   new ResizeObserver(()=>{if(layer===6&&!scene)riskLab.draw(lesson6().m,null)}).observe($('riskPlot'));
   new ResizeObserver(()=>{if(layer===7&&!scene)memoryLab.draw(lesson7().m,null)}).observe($('memoryPlot'));
+  new ResizeObserver(()=>{if(layer===8&&!scene)flowLab.draw(lesson8().m,null)}).observe($('flowPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===7){choice=-1;memoryLab.enter(step)}
+    if(layer===8){choice=-1;flowLab.enter(step,preset,p[0])}
     if(layer===5){
       choice=j===0?prediction:-1;
       if(j<3)year=[-1,1,20][j];else probe=80-p[0]
@@ -553,7 +566,7 @@
     }
     render()
   }
-  function stop(){if(layer===5)clearTimeout(timer);else clearInterval(timer);timer=0;playLabel()}
+  function stop(){if(layer===8)flowLab.pause();if(layer===5)clearTimeout(timer);else clearInterval(timer);timer=0;playLabel()}
   function playLabel(){
     $('bayPlay').textContent=timer?'暂停':year===20?'重播':'播放';
     $('bayPlay').setAttribute('aria-label',timer?'暂停模拟':year===20?'重播 20 年':'播放 20 年');
@@ -577,6 +590,7 @@
     let b=e.target.closest('button');if(!b)return;
     stop();const [,s,...values]=lessons[layer].cases[+b.dataset.case];
     p=values;choice=-1;
+    if(layer===8){setStep(step||s,true);return}
     if(layer===7){render();return}
     if(layer===6){setStep(s,true);return}
     if(layer===5){prediction=-1;probe=80-p[0];render();return}

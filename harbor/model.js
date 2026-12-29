@@ -140,8 +140,29 @@
     return {p,flip,years,straight:years[2].stay,returning:years[2].back,
       either:years[2].poor,randomStart:.5*years[2].streak}
   }
+  // Two directed, edge-disjoint routes. Each minimal source/sink cut
+  // selects exactly one segment per route, including ties and closures.
+  const hours=Object.freeze([1,2,2,3]);
+  function harborFlow(n,upgrade=-1){
+    const capacity=[14,n,12,10];
+    if(upgrade===0||upgrade===1)capacity[upgrade]+=6;
+    const routes=[0,2].map(i=>({
+      time:hours[i]+hours[i+1],
+      limit:Math.min(capacity[i],capacity[i+1])
+    }));
+    const flow=routes[0].limit+routes[1].limit;
+    const cuts=[[0,2],[0,3],[1,2],[1,3]].map(edges=>({
+      edges,total:capacity[edges[0]]+capacity[edges[1]]
+    }));
+    const fastest=routes[0].limit>0&&routes[0].time<=routes[1].time?0:1;
+    return {capacity,hours,routes,flow,cuts,fastest,short:Math.max(0,20-flow)}
+  }
+  function sailingPosition(route,elapsed){
+    const first=hours[route*2],second=hours[route*2+1];
+    return elapsed<=first?Math.max(0,elapsed)/first:1+Math.min(1,(elapsed-first)/second)
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

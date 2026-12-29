@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索歉年为什么会连续出现。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化与渔港运输。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,10 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="flowPlot" hidden>
+     <svg aria-hidden="true"></svg>
+     <div id="flowEdges" role="group" aria-label="航段读数"></div>
+    </div>
     <div id="memoryPlot" hidden>
      <svg aria-hidden="true"></svg>
      <div id="memoryCursor" role="slider" aria-label="从今年算起的年数" aria-valuemin="0" aria-valuemax="10" tabindex="0" hidden></div>
@@ -49,6 +53,9 @@
     </div>
     <div class="hud"><div><span class="hudlabel" id="hudlabel"></span><div class="hudvalue" id="hudvalue"></div></div>
      <div class="tools">
+      <div id="flowTools" class="switch" role="group" aria-label="航线视图" hidden>
+       <button id="flowTime">看时间</button><button id="flowCapacity">看容量</button>
+      </div>
       <div id="riskTools" hidden>
        <button id="riskDepth" aria-pressed="false">三维展开</button>
        <button id="riskSeed" title="切换种子，生成另一组天气">换天气 · 42</button>
@@ -70,6 +77,23 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="flowStrip" hidden>
+    <div id="flowRace">
+     <button id="flowGo" class="primary">同时出发</button>
+     <input id="flowClock" type="range" min="0" max="5" value="0" step="0.1" aria-label="出发后经过的小时数">
+     <output for="flowClock" id="flowElapsed"></output><button id="flowReset">归零</button>
+    </div>
+    <div id="flowLoad" hidden>
+     <button id="flowNorth">北线 +1</button><button id="flowSouth">南线 +1</button>
+     <button id="flowFill">两线满载</button><button id="flowClear">清空</button>
+    </div>
+    <div id="flowCut" hidden>
+     <span id="cutStatus" aria-live="polite"></span><button id="cutReset">重选</button><button id="cutBest">看最小割</button>
+    </div>
+    <div id="flowBuild" role="group" aria-label="北线模拟扩建，每次增加 6 吨每天" hidden>
+     <button data-upgrade="-1">扩建前</button><button data-upgrade="0">前段 +6</button><button data-upgrade="1">后段 +6</button>
+    </div>
    </div>
    <div id="memoryStrip" hidden>
     <div id="memoryTime">
@@ -120,6 +144,9 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="flowStats" hidden>
+    <div id="flowBars"></div><p id="flowNote"></p>
+   </section>
    <section id="memoryStats" hidden aria-label="概率对照">
     <div id="memoryBars"></div><p id="memoryNote"></p>
    </section>
@@ -150,6 +177,11 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="flowMath" hidden><summary>怎样证明两条航线已经用尽了运力？</summary>
+   <p>先找一份做得到的运输计划。假设北线后段每天能运 n 吨。北线两段必须运同样多的鱼，所以每天最多运 min(14, n) 吨。南线同理，每天最多运 min(12, 10) = 10 吨。两线各自满载，就能达到两数之和。</p>
+   <p>再找一道绕不过去的上限。从南北两线各切断一段，鱼就无法从渔场到达冷库。每吨鱼必经其中一个切口，两个切口的容量之和就是一个上界。选各自最窄的一段，上界恰好等于刚才的计划。这就证明了最大流等于最小割的容量。</p>
+   <p>例如 n = 8 时，切断两条后段，得到 8 + 10 = 18 吨/日。要完成每天 20 吨的订单，北线至少需要 10 吨/日。若两线共用最后一段航道，还要检查共用段的限制，不能把这段运力重复计算。</p>
+  </details>
   <details id="memoryMath" hidden><summary>为什么两个相反的天气规律，会在两年后给出同一个数？</summary>
    <p>记今年为第 0 年，已知今年歉收，所以 q₀ = 1。第 t 年歉收的概率记为 qₜ。下一年歉收有两种互斥的来路，原来歉收又保持，或者原来丰收转为歉收。沿一条路相乘，两条路的结果相加。</p>
    <p>因此 qₜ₊₁ = pqₜ + (1 − p)(1 − qₜ)。两年后 q₂ = p² + (1 − p)²，交换 p 与 1 − p 只会交换两个加数。连续三年歉收只认第一条路，概率是 p²。</p>
@@ -193,6 +225,7 @@
 <script src="harbor/bays.js"></script>
 <script src="harbor/risk.js"></script>
 <script src="harbor/memory.js"></script>
+<script src="harbor/flow.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>

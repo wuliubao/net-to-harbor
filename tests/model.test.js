@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -272,5 +272,49 @@ test('第 7 层 · 枚举所有天气路径，逐年核对每个滑块刻度',()
       assert.ok(row.streak<=row.poor);
       if(t){close(row.stay,stay);close(row.back,back)}
     }
+  }
+});
+
+test('第 8 层 · 航时按段累加，关闭北港后改走南线',()=>{
+  const base=harborFlow(8);
+  assert.deepEqual(base.routes,[{time:3,limit:8},{time:5,limit:10}]);
+  assert.equal(base.fastest,0);
+  assert.equal(harborFlow(0).fastest,1);
+  for(const [j,stop,end] of [[0,1,3],[1,2,5]]){
+    close(sailingPosition(j,0),0);
+    close(sailingPosition(j,stop/2),.5);
+    close(sailingPosition(j,stop),1);
+    close(sailingPosition(j,(stop+end)/2),1.5);
+    close(sailingPosition(j,end),2);
+    close(sailingPosition(j,6),2)
+  }
+});
+
+test('第 8 层 · 运力预设、订单缺口与扩建方向',()=>{
+  for(const [n,flow,front,rear] of [[8,18,18,24],[14,24,24,24],[20,24,30,24]]){
+    assert.equal(harborFlow(n).flow,flow);
+    assert.equal(harborFlow(n,0).flow,front);
+    assert.equal(harborFlow(n,1).flow,rear)
+  }
+  assert.equal(harborFlow(8).short,2);
+  assert.equal(harborFlow(9).short,1);
+  assert.equal(harborFlow(10).short,0);
+  assert.equal(harborFlow(14).cuts.filter(c=>c.total===24).length,2)
+});
+
+test('第 8 层 · 穷举可行调度与四个割，验证每个刻度和扩建方案',()=>{
+  for(let n=0;n<=22;n++)for(const upgrade of [-1,0,1]){
+    const {flow,routes,capacity,cuts,short}=harborFlow(n,upgrade);
+    const [a,b,c,d]=[upgrade===0?20:14,upgrade===1?n+6:n,12,10];
+    assert.deepEqual(capacity,[a,b,c,d]);
+    let best=0;
+    for(let x=0;x<=a;x++)for(let y=0;y<=c;y++){
+      if(x<=b&&y<=d)best=Math.max(best,x+y)
+    }
+    assert.equal(flow,best);
+    assert.equal(short,Math.max(0,20-best));
+    assert.equal(routes[0].limit+routes[1].limit,best);
+    assert.deepEqual(cuts.map(k=>k.total),[a+c,a+d,b+c,b+d]);
+    assert.equal(Math.min(...cuts.map(k=>k.total)),best)
   }
 });
