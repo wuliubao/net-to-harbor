@@ -25,7 +25,12 @@
     intro:'同一座海湾，九次调查。用五次记录画出两条曲线，留下四次检验预测。先猜哪条线更准，再揭开答案。',
     steps:['先预测','揭四点','比误差','试外推'],controls:[['取样位置','吨',0,200,5]],
     cases:[['先猜',0,80],['揭开四点',1,40],['空海检验',3,0]],
-    limits:'九次调查都是教学模拟数据。四个验证点特意选在容量曲线附近，只演示检验方法。换一批数据，结果可能改变。若根据验证结果调整模型，最后应另留一批没用过的测试数据。验证点都在 20 至 180 吨之间，不能据此保证范围外的预测可靠。'}
+    limits:'九次调查都是教学模拟数据。四个验证点特意选在容量曲线附近，只演示检验方法。换一批数据，结果可能改变。若根据验证结果调整模型，最后应另留一批没用过的测试数据。验证点都在 20 至 180 吨之间，不能据此保证范围外的预测可靠。'},
+    {title:'同样少了 5 吨鱼，哪片海能恢复？',label:'第 5 层　/　两片海的分界线',topic:'双湾对照 · 20 年',
+    intro:'两座海湾，年净增量原本相同。改变一次风暴的损失和每年的捕捞配额，看看第一年的差别，怎样改变二十年后的结局。',
+    steps:['先猜','第一年','看结局','找平衡'],controls:[['一次损失','吨',0,30],['每年配额','吨',0,32]],
+    cases:[['风暴过后',0,5,24],['没有风暴',0,0,24],['减捕 4 吨',0,5,20]],
+    limits:'两湾相互独立，没有迁入和放苗。增长系数取第 3 层估计值的近似值 0.5，容量各为 200 吨。风暴只扣一次。之后每年先自然增长，再按固定配额捕捞，最多捕到零。一个完整鱼形约代表 5 吨，尾数用缩小的鱼形表示。恢复标准只比较第 20 年与风暴前的存量，不衡量中途风险。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -195,6 +200,114 @@
     $('scoreNote').textContent=note;
     $('hint').textContent=m.bars?'点选一组误差':m.edges?'橙色区域为外推':'左右拖动取样';
   }
+  let year=-1,probe=75,prediction=-1;
+  const outcomes=['都能恢复','只有西湾','只有东湾','都未达标'];
+  function seekYear(n,playing=false){
+    if(!playing)stop();
+    year=n;
+    const next=year<0?0:year<=1?1:2;
+    if(next!==step)choice=next? -1:prediction;
+    step=next;render()
+  }
+  const bayPlot=createBayPlot($('bayPlot'),seekYear,B=>{probe=B;render()},H=>{
+    p[1]=H;choice=prediction=-1;render()
+  });
+  $('bayTime').oninput=e=>seekYear(+e.target.value);
+  $('bayTick').onclick=()=>seekYear(year===20?-1:year+1);
+  $('bayReturn').onclick=()=>seekYear(year<0?20:year);
+  $('baySamples').onclick=e=>{
+    const b=e.target.closest('[data-stock]');if(!b)return;
+    probe=Number(b.dataset.stock);render()
+  };
+  function runYears(){
+    if(timer){stop();return}
+    if(year===20){year=-1;choice=-1}
+    function tick(){
+      seekYear(year+1,true);
+      if(year===20){stop();return}
+      timer=setTimeout(tick,year===0?950:year===1?2100:470);playLabel()
+    }
+    tick()
+  }
+  $('bayPlay').onclick=runYears;
+  function lesson5(){
+    const [storm,quota]=p,pair=HarborModel.compareBays(storm,quota);
+    const stocks=pair.map(b=>year<0?b.initial:b.stocks[year]);
+    const roots=HarborModel.crossings(quota),entry=HarborModel.season(probe,quota);
+    const balance=step===3,m={pair,year,probe,storm,quota,stocks,balance,entry,roots};
+    const now=pair.map(b=>b.years[Math.max(0,year-1)]);
+    const sign=n=>n>0?'增加':n<0?'减少':'不变';
+    const change=n=>n===0?'不变':sign(n)+' '+fmt(Math.abs(n))+' 吨';
+    const outcome=(pair[0].recovered?0:1)+(pair[1].recovered?0:2);
+    const answer=['两湾都达标','只有西湾达标','只有东湾达标','两湾都未达标'][outcome];
+    const predictionNote=prediction<0?'':prediction===outcome?'你猜对了。':`你猜的是「${outcomes[prediction]}」。`;
+    const conditions=quota===24&&storm===5?'东湾从 75 吨起步，增长不足以补回捕捞，离 80 吨越来越远。西湾从 115 吨起步，增长有余，逐渐靠近 120 吨。80 吨是不稳定平衡，120 吨是稳定平衡。':
+      quota===25?'配额线在 100 吨处刚好碰到增长曲线。取 95 和 105 吨试试，两边都在减少，只有右侧会靠近 100 吨。':
+      quota>25?'年净增量最多只有 25 吨。配额线高过整条曲线，任何正的存量都会减少。试着把配额降到 25 吨。':
+      !quota?'禁捕时，0 吨和 200 吨都不变。只要有鱼且未达到容量，下一年就会增加。':
+      `${fmt(roots[0],2)} 吨附近，偏差越变越大，称为不稳定平衡。${fmt(roots[1],2)} 吨附近，偏差逐渐缩小，称为稳定平衡。`;
+    const first=year===0?'第 0 年是两湾开始逐年结算的起点。点「走一年」，比较各自的净增量和配额，看看哪边能补回捕走的鱼。':
+      `东湾长了 ${fmt(now[0].gain)} 吨，西湾长了 ${fmt(now[1].gain)} 吨。扣掉各自的实捕量，东湾${change(now[0].change)}，西湾${change(now[1].change)}。`;
+    const heading=['先猜二十年后的结局',year===0?'第 0 年，从这里出发':'第一年，鱼量怎么变？',
+      year===20?'第 20 年，'+answer:`第 ${year} 年 · 从上年接着算`,'哪些鱼量能保持不变？'][step];
+    const text=[
+      `风暴前，东湾有 80 吨，西湾有 120 吨。两湾一年都能净增 24 吨。${storm?`一场风暴会让两湾各损失 ${storm} 吨。`:'这次没有风暴。'}此后每湾每年的配额为 ${quota} 吨。选好答案，按播放。`,
+      first,
+      year===20?`${predictionNote}按风暴前鱼量的 95% 算，东湾要达到 76 吨，西湾要达到 114 吨。试试「没有风暴」和「减捕 4 吨」，再看结局。`:
+        `上一年留下的鱼，决定了今年能长多少。东湾${change(now[0].change)}，西湾${change(now[1].change)}。拖动时间线可以逐年核对。`,
+      conditions
+    ][step];
+    const direction=now[0].gain-now[1].gain;
+    const quiz=[
+      ['20 年后，哪一湾能恢复到原先的 95%？',outcomes,-1,''],
+      ['风暴后第一年，哪一湾自然净增的鱼更多？',['东湾','西湾','两湾相同'],Math.abs(direction)<1e-9?2:direction>0?0:1,'同一条增长曲线，在 100 吨处最高。第 0 年的存量越接近 100 吨，自然净增越多。'],
+      ['下一年要用哪个鱼量算增长？',['风暴前的','本年末的','两湾平均'],1,'当年捕捞后剩下的鱼，才是下一年参与繁殖的鱼。'],
+      ['最大年净增长为 25 吨，每年捕 24 吨就一定安全吗？',['一定安全','还要看存量'],1,'当存量低于 80 吨，年净增量就不足 24 吨。下一层再加入丰年和歉年，看看同一个决策会有多大风险。']
+    ][step];
+    const code=[`loss, H = ${storm}, ${quota}`,'def growth(b): return b * (200 - b) / 400',
+      'def advance(b): return max(0, b + growth(b) - H)'];
+    if(balance)code.push(`B = ${probe}`,'print(round(growth(B), 4), round(advance(B), 4))',
+      'if H <= 25:','    d = 20 * (25 - H)**0.5','    print(sorted({round(100-d, 4), round(100+d, 4)}))',
+      'else: print([])');
+    else code.push(`year = ${year}  # -1 表示风暴前`,'for initial in (80, 120):',
+      '    b = initial if year < 0 else initial - loss','    for _ in range(year):','        b = advance(b)',
+      '    print(round(b, 4))','    if year == 20: print(b >= initial * 0.95)');
+    return {m,heading,text,quiz,code,line:balance?4:year<1?5:7,rows:[],key:[],hud:['',0,''],
+      formula:balance?`${probe} 吨，算一年后的存量`:year<0?'风暴后还剩多少？':year===0?'第 0 年 · 还没捕捞':'年末 = 年初 + 净增 − 实捕',
+      value:balance?`${probe} + ${fmt(entry.gain)} − ${fmt(entry.catchT)} ≈ ${fmt(entry.end)}\u00a0吨`:
+        (year<0?pair.map(b=>`${b.initial}−${storm}=${b.stocks[0]}`):stocks.map(b=>fmt(b))).map(v=>v+' 吨'),
+      now}
+  }
+  function bayPanel(d){
+    const {m,now}=d,{pair,balance,entry,storm,quota}=m;
+    $('question').textContent=storm?`同样少了 ${storm} 吨鱼，哪片海能恢复？`:'没有风暴，两湾会怎样？';
+    $('bayTransport').hidden=balance;$('baySamples').hidden=!balance;
+    $('bayTime').value=year;$('bayTime').style.setProperty('--fill',100*(year+1)/21+'%');
+    $('timeText').textContent=year<0?'风暴前':`第 ${year} 年`;
+    $('bayTime').setAttribute('aria-valuetext',$('timeText').textContent);
+    $('bayTick').textContent=year===20?'复位':year<0?'第 0 年':'走一年';
+    $('calc').classList.toggle('compare',!balance);
+    $('bayResults').querySelector('table').hidden=balance;
+    $('bayMath').hidden=!balance;
+    for(const b of $('baySamples').querySelectorAll('[data-stock]'))b.setAttribute('aria-pressed',String(+b.dataset.stock===probe));
+    if(balance){
+      $('substitution').textContent=d.value;
+      const diff=entry.change;
+      const note=entry.short>0?`可捕量不足 ${quota} 吨，只捕到 ${fmt(entry.catchT)} 吨。剩下 0 吨后不会自行恢复。`:
+        diff===0?'增长刚好抵消捕捞，鱼量不变。':`明年比今年${diff>0?'多':'少'} ${fmt(Math.abs(diff))} 吨。`;
+      $('bayNote').textContent=note+(quota===24?'依次点 75、80、85 吨，再对比 115、120、125 吨。再把配额上调 1 吨，交点会怎样？':'拖动橙线，看看配额为 24、25、26 吨时有几个交点。');
+      return
+    }
+    $('substitution').innerHTML=d.value.map((v,i)=>`<span><small>${i?'西湾':'东湾'}</small>${v}</span>`).join('');
+    const row=(label,values)=>`<tr><th>${label}</th>${values.map(n=>`<td>${typeof n==='number'?fmt(n):n}</td>`).join('')}</tr>`;
+    const rows=year<1?[row('风暴前',[80,120]),row('一次损失',[storm,storm]),row('恢复线',[76,114])]:
+      [row('年初',now.map(v=>v.stock)),row('净增',now.map(v=>v.gain)),row('实捕',now.map(v=>v.catchT))];
+    if(year===20)rows.push(row('是否达标',pair.map(b=>b.recovered?'达标':'未达标')));
+    $('bayRows').innerHTML=rows.join('');
+    $('bayNote').textContent=year<1?'恢复标准为第 20 年末达到原存量的 95%。':
+      now.some(v=>v.short>0)?'捕不满配额时，只捕现有的鱼。归零后，即使继续给配额也无鱼可捕。':
+      year===20?'点「找平衡」，看两湾起步时的增长能否抵消捕捞。':'收支均以吨计，计算时保留完整精度。'
+  }
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -208,6 +321,10 @@
     $('stage').classList.toggle('fitting',layer===3);
     ['fitPlot','fitTools','derivation','observations'].forEach(id=>$(id).hidden=layer!==3);
     $('stage').classList.toggle('validating',layer===4);
+    $('stage').classList.toggle('twins',layer===5);
+    ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
+    $('play').hidden=layer===5;
+    year=prediction=-1;probe=75;bayPlot.reset();
     $('calc').classList.toggle('compare',layer===4);
     ['validationPlot','validationTools','scores','validationMath'].forEach(id=>$(id).hidden=layer!==4);
     $('accounts').hidden=layer>=3;
@@ -221,6 +338,7 @@
     $('sliders').innerHTML=l.controls.map(([n,u,min,max,inc=1],j)=>`<label><span><span id="param${j}">${n}</span><output id="val${j}"></output></span><input type="range" min="${min}" max="${max}" step="${inc}" aria-label="${n}" id="paramSlider${j}"></label>`).join('');
     l.controls.forEach((c,j)=>$('paramSlider'+j).oninput=e=>{
       stop();if(layer!==4)choice=-1;p[j]=Number(e.target.value);
+      if(layer===5){prediction=-1;if(step===3&&j===0)probe=80-p[0]}
       if(!layer)step=Math.max(step,j);
       render()
     });
@@ -323,14 +441,14 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
     $('hudlabel').textContent=label;$('hudvalue').innerHTML=`${val}<small>${unit}</small>`;
     $('heading').textContent=d.heading;$('explain').textContent=d.text;$('count').textContent=`0${step+1} / 04`;
     $('formula').textContent=d.formula;
-    if(layer!==4)$('substitution').textContent=d.value;
+    if(layer<4)$('substitution').textContent=d.value;
     const mx=layer===2?60:Math.max(1,...d.rows.map(r=>r[1]));
     $('accounts').classList.toggle('predictions',layer===2);
     $('accounts').innerHTML=d.rows.map(([n,v,c])=>`<div class="row" style="--color:${c}"><span>${n}</span><div class="line"><i style="width:${100*v/mx}%"></i></div><b>${fmt(v,layer===2?4:3)} 吨</b></div>`).join('');
@@ -338,6 +456,7 @@
     $('hint').textContent=layer===2?(separate?'拖圆点取样 · 拖空白处旋转':scene?'拖动虚线取样':'平面图 · 拖动虚线取样'):scene?'拖动旋转 · 滚轮缩放':'';
     if(layer===3)fitPanel(d.m);
     if(layer===4)validationPanel(d);
+    if(layer===5){bayPanel(d);playLabel()}
     $('param0').textContent=layer===1&&step===3?'平均鱼长':l.controls[0][0];
     $('paramSlider0').setAttribute('aria-label',$('param0').textContent);
     l.controls.forEach(([,u,min,max],j)=>{
@@ -354,6 +473,10 @@
       $('reply').className='';
       $('reply').textContent=choice<0?'':'已记下你的判断。揭开四点，看看结果。'
     }
+    if(layer===5&&step===0){
+      $('reply').className='';
+      $('reply').textContent=choice<0?'':'你选了「'+outcomes[choice]+'」。按播放，跟到第 20 年再核对。'
+    }
     function mark(parent,check){
       [...$(parent).children].forEach((btn,j)=>{btn.classList.toggle('active',check(j));btn.setAttribute('aria-pressed',String(check(j)))})
     }
@@ -363,11 +486,12 @@
     $('back').textContent=step===0&&layer?'回到第 '+(layer-1)+' 层':'上一步';
     $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
+    if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -377,8 +501,13 @@
   new ResizeObserver(()=>{if(layer===2&&!scene)plot.draw(HarborModel.growth(p[0]),null)}).observe($('growthPlot'));
   new ResizeObserver(()=>{if(layer===3&&!scene)fitPlot.draw(lesson3().m,null)}).observe($('fitPlot'));
   new ResizeObserver(()=>{if(layer===4&&!scene)validator.draw(lesson4().m,null)}).observe($('validationPlot'));
+  new ResizeObserver(()=>{if(layer===5&&!scene)bayPlot.draw(lesson5().m,null)}).observe($('bayPlot'));
   function setStep(j){
     const prior=step;step=j;
+    if(layer===5){
+      choice=j===0?prediction:-1;
+      if(j<3)year=[-1,1,20][j];else probe=80-p[0]
+    }
     if(layer===4){
       choice=-1;lens=-1;
       if(!j)forecast=-1;
@@ -395,8 +524,10 @@
     }
     render()
   }
-  function stop(){clearInterval(timer);timer=0;playLabel()}
+  function stop(){if(layer===5)clearTimeout(timer);else clearInterval(timer);timer=0;playLabel()}
   function playLabel(){
+    $('bayPlay').textContent=timer?'暂停':year===20?'重播':'播放';
+    $('bayPlay').setAttribute('aria-label',timer?'暂停模拟':year===20?'重播 20 年':'播放 20 年');
     $('play').innerHTML=icon(!timer);$('play').title=timer?'暂停步骤':'播放步骤';
     $('play').setAttribute('aria-label',$('play').title)
   }
@@ -413,6 +544,7 @@
     let b=e.target.closest('button');if(!b)return;
     stop();const [,s,...values]=lessons[layer].cases[+b.dataset.case];
     p=values;choice=-1;
+    if(layer===5){prediction=-1;probe=80-p[0];render();return}
     if(layer===3){render();return}
     setStep(s);scene?.home()
   };
@@ -421,6 +553,7 @@
     stop();choice=+b.dataset.answer;
     if(layer===2&&step===3)p[0]=[80,120,160][choice];
     if(layer===4&&step===0)forecast=choice;
+    if(layer===5&&step===0)prediction=choice;
     render()
   };
   function toggleWire(){wire=!wire;scene?.wire(wire);$('wire').setAttribute('aria-pressed',String(wire))}

@@ -199,3 +199,96 @@ h1,h2,p,pre{margin:0}header{border-bottom:1px solid #203044;background:#08111ec9
  #scores th,#scores td{padding-inline:1px}
  .mast nav a:before{font-size:11.5px}
 }
+
+/* Layer 5: synchronize the two bay models and the year / stock axis. */
+.stage.twins{height:clamp(452px,37vw,540px);background:radial-gradient(ellipse at 24% 36%,#164564,transparent 45%),radial-gradient(ellipse at 76% 36%,#263862,transparent 44%),#09192b}
+.twins .hud,.twins #legend,.twins #hint{display:none}
+#bayPlot{position:absolute;inset:0;user-select:none;touch-action:pan-y}
+#bayPlot.balance{background:linear-gradient(160deg,#0e2639,#081b2d);touch-action:none;cursor:crosshair}
+#bayPlot svg{display:block;width:100%;height:100%;font:14px var(--mono);pointer-events:none}
+#bayPlot .after{font-size:22px;font-weight:bold}
+#bayPlot .root{font-weight:bold;paint-order:stroke;stroke:#0b2133;stroke-width:4px}
+#bayNames{position:absolute;top:14px;inset-inline:0;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:16px;color:#a6cce4}
+#bayNames b{font:700 28px/1.3 var(--mono);color:#67d7ff}
+#bayNames #westStock{color:#c39aff}
+#bayClock{position:absolute;left:50%;transform:translateX(-50%);top:20px;background:#0a2031;border:1px solid #35566c;color:#d9edfa;font:14px var(--mono);border-radius:20px;padding:4px 12px}
+#bayCursor{position:absolute;width:15px;height:15px;border:3px solid #e6f7ff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #e3feff20;background:#081b2c;cursor:ew-resize}
+#bayCursor:before{content:"";position:absolute;inset:-13px}
+#bayStrip{border-top:1px solid var(--line);padding:11px 21px;background:#09192a}
+#bayTransport,#baySamples{display:flex;align-items:center;gap:12px}
+#bayStrip button{padding:5px 14px}
+#bayPlay:before{content:"";width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor}
+#bayPlay[aria-label^="暂停"]:before{height:11px;width:3px;border:0;border-inline:3px solid currentColor}
+#bayTime{margin:0;min-width:25px;flex:1}
+#timeText{min-width:74px;text-align:right;font-size:15px}
+#baySamples{gap:7px}
+#baySamples button[data-stock]{flex:1;font:15px var(--mono);padding:8px 2px}
+#baySamples span{font-size:14px;color:var(--soft);margin:0 4px 0 auto}
+#bayResults table{border-collapse:collapse;width:100%;text-align:right;margin-top:7px}
+#bayResults th,#bayResults td{border-bottom:1px solid var(--line);padding:4px;font:15px/1.55 var(--mono)}
+#bayResults th{color:#bad0e1;font-size:14px}
+#bayResults tr>:first-child{text-align:left}
+#bayResults tr>:nth-child(2){color:#67d7ff}
+#bayResults tr>:nth-child(3){color:#c39aff}
+#bayResults #bayNote{margin-top:10px;line-height:1.6;font-size:14px;color:#b8d0e2}
+#bayMath{grid-column:1/-1}
+body:has(.twins) #substitution{font-size:clamp(14px,1.25vw,17px)}
+body:has(.twins) #substitution span{align-content:start;white-space:nowrap}
+body:has(.twins) #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body:has(.twins) #choices button{padding-inline:4px}
+body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:901px) and (max-height:950px){
+ body:has(.twins) .mast{min-height:56px}
+ body:has(.twins) .opening{padding:14px 0 16px}
+ body:has(.twins) .controls{padding-block:12px}
+ body:has(.twins) .scenarios{margin-top:8px;padding-top:10px}
+ body:has(.twins) .timeline{padding-block:8px}
+}
+@media(min-width:901px) and (max-height:900px){
+ .stage.twins{height:clamp(420px,51vh,460px)}
+ #bayStrip{padding-block:8px}
+}
+@media(min-width:981px) and (max-width:1220px){
+ .mast{gap:13px}.mast nav{gap:14px;padding-left:0}.mast nav a{font-size:14px}
+}
+@media(max-width:980px){.mast nav{gap:17px}}
+@media(max-width:700px){
+ .mast nav{justify-content:space-between;gap:0}
+ .mast nav a{font-size:0}
+ .mast nav a:before{content:attr(data-compact);font-size:clamp(12px,3.4vw,15px)}
+ #bayStrip{padding:10px}
+ #bayStrip button{padding:6px 9px;font-size:13px}
+ #baySamples,#bayTransport{gap:7px}
+ #baySamples span{display:none}
+ #baySamples button[data-stock]{font-size:13px}
+}
+@media(max-width:560px){
+ .stage.twins{height:clamp(368px,99vw,425px)}
+ #bayNames{font-size:13px;top:25px}
+ #bayNames b{font-size:21px}
+ #bayPlot svg{font-size:12px}
+ #bayPlot .after{font-size:18px}
+ #bayClock{font-size:12px;top:5px;padding:1px 8px}
+ #timeText{min-width:62px;font-size:13px}
+ #baySamples{gap:4px}
+ #baySamples #bayReturn{padding-inline:5px}
+}
+@media(max-width:400px){
+ .mast nav{overflow-x:auto;gap:11px;scrollbar-width:thin}
+ .mast nav a{white-space:nowrap}
+ .mast nav a:before{font-size:11.5px}
+ #bayNames b{font-size:19px}
+ #bayPlot svg{font-size:11.5px}
+ #bayTransport{gap:7px}
+ #bayStrip{padding-inline:8px}
+ #bayStrip button{padding:6px 7px}
+}
+@media(max-width:350px){
+ .mast nav{gap:6px}
+ .mast nav a:before{font-size:11px}
+ body:has(.twins) #substitution{font-size:13px}
+ body:has(.twins) .compare #substitution span+span{padding-left:5px}
+ #bayNames b{font-size:17px}
+ #baySamples button[data-stock]{font-size:12px;padding-inline:0}
+ #baySamples #bayReturn{font-size:12px}
+}

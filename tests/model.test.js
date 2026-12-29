@@ -1,10 +1,56 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
+test('第 5 层 · 一次风暴、首年收支与三组对照',()=>{
+  const [east,west]=compareBays(5,24);
+  assert.deepEqual([east.initial,west.initial,east.target,west.target],[80,120,76,114]);
+  assert.deepEqual([east.stocks[0],west.stocks[0],east.stocks[1],west.stocks[1]],[75,115,74.4375,115.4375]);
+  assert.equal(east.emptyAt,20);assert.equal(west.emptyAt,-1);
+  close(east.years[19].catchT,17.832479908753697);
+  close(west.stocks[20],119.30846074229353);
+  assert.deepEqual([east.recovered,west.recovered],[false,true]);
+  for(const b of compareBays(0,24))assert.ok(b.stocks.every(x=>x===b.initial));
+  const cut=compareBays(5,20);
+  close(cut[0].stocks.at(-1),141.83570785433966);
+  close(cut[1].stocks.at(-1),144.4070641573588);
+  assert.ok(cut.every(b=>b.recovered))
+});
+test('第 5 层 · 所有 1023 组参数逐年守恒，恢复只看第 20 年',()=>{
+  for(let storm=0;storm<=30;storm++)for(let H=0;H<=32;H++){
+    for(const b of compareBays(storm,H)){
+      assert.equal(b.stocks.length,21);
+      let stock=b.initial-storm;
+      for(let j=0;j<20;j++){
+        const r=b.years[j];close(r.stock,stock);
+        const g=.5*stock*(1-stock/200);close(r.gain,g);
+        close(r.catchT,Math.min(stock+g,H));close(r.short+r.catchT,H);
+        close(r.stock+r.gain-r.catchT,b.stocks[j+1]);
+        stock=Math.max(0,stock+g-H);close(b.stocks[j+1],stock);
+        assert.ok(stock>=0&&stock<=200);
+        if(r.stock===0)assert.equal(r.end,0)
+      }
+      assert.equal(b.recovered,stock>=b.initial*.95)
+    }
+  }
+});
+test('第 5 层 · 不稳定与稳定平衡、相切、无正平衡、禁捕',()=>{
+  assert.deepEqual(crossings(24),[80,120]);
+  assert.deepEqual([75,80,85,115,120,125].map(x=>season(x,24).end),[74.4375,80,85.4375,115.4375,120,124.4375]);
+  assert.deepEqual(crossings(25),[100]);assert.deepEqual(crossings(26),[]);
+  assert.deepEqual(crossings(0),[0,200]);
+  assert.ok(season(99,25).end<99&&season(101,25).end<101&&season(101,25).end>100);
+  for(let h=0;h<=32;h++){
+    for(const b of crossings(h)){close(season(b,h).gain,h);close(season(b,h).end,b)}
+    for(let b=1;b<=200;b++){
+      assert.equal(Math.sign(season(b,h).change),Math.sign(10000-400*h-(b-100)**2))
+    }
+  }
+});
+
 test('第 0 层 · 三个预设', () => {
   assert.equal(ledger(80,24,24).end,80);
   assert.deepEqual(ledger(10,2,24),{available:12,catchT:12,end:0,short:12,change:-10});

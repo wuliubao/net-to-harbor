@@ -66,7 +66,32 @@
       validation,validationMAE:reveal?mae(validation):null,
       outside:stock<training[0].stock||stock>training.at(-1).stock,bestRate};
   }
-  const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate};
+  // For this experiment r is rounded to 0.5. Keep the recurrence exact
+  // until display, including the last year in which the catch falls short.
+  function season(stock,quota){
+    const gain=growth(stock).values[2];
+    return {stock,gain,...ledger(stock,gain,quota)}
+  }
+  function compareBays(storm,quota){
+    return [80,120].map(initial=>{
+      const stocks=[initial-storm],years=[];
+      for(let j=0;j<20;j++){
+        const entry=season(stocks[j],quota);
+        years.push(entry);stocks.push(entry.end)
+      }
+      const target=initial*.95;
+      return {initial,stocks,years,target,recovered:stocks[20]>=target,emptyAt:stocks.indexOf(0)}
+    })
+  }
+  // G(B) = 25 - (B - 100)^2 / 400. These are intersections with H,
+  // distinct from the absorbing state at zero when H is positive.
+  function crossings(quota){
+    if(quota>25)return [];
+    if(quota===25)return [100];
+    const offset=20*Math.sqrt(25-quota);
+    return [100-offset,100+offset]
+  }
+  const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

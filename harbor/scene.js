@@ -343,9 +343,11 @@ window.harborScene = function (el) {
     camera.position.set(...(state.layer?(state.step===1?[9,4.3,26]:[0,0,26]):[7.2,7.35,25]));
     orbit.target.set(0,state.layer?-.1:-.26,0);camera.zoom=1;camera.updateProjectionMatrix();orbit.update();draw()
   }
+  // Reuse the harbor and fish geometry in the two-bay experiment.
+  const bayAssets={sea,land,boat,tower,house,body:bodies[0].geometry,tail:tails[0].geometry,eye:globe};
   function draw(){
     if(!state||!visible)return;
-    if(state.plot){state.plot.draw(state.m,renderer);return}
+    if(state.plot){state.plot.draw(state.m,renderer,bayAssets);return}
     if(!state.layer){
       shoal(clock);
       boat.position.y=.038+.044*Math.sin(clock*1.6);
