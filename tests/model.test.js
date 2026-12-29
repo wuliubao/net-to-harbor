@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -316,5 +316,42 @@ test('第 8 层 · 穷举可行调度与四个割，验证每个刻度和扩建�
     assert.equal(routes[0].limit+routes[1].limit,best);
     assert.deepEqual(cuts.map(k=>k.total),[a+c,a+d,b+c,b+d]);
     assert.equal(Math.min(...cuts.map(k=>k.total)),best)
+  }
+});
+
+test('第 9 层 · 三组订单、拆分收益和四舍五入的代价',()=>{
+  for(const [x,y,i,value,whole,continuous] of [[9,0,18,45,51,51],[7,4,18,51,51,51],[8,3,19,52,52,53]]){
+    const m=fishPlan(x,y,i);
+    assert.deepEqual([m.value,m.integer.value,m.continuous.value],[value,whole,continuous])
+  }
+  const m=fishPlan(8,4,19);
+  close(m.continuous.point[0],23/3);
+  close(m.continuous.point[1],11/3);
+  assert.deepEqual(m.integer.point,[8,3]);
+  assert.deepEqual(m.excess,[1,1,0]);
+  assert.equal(m.value,null);
+  assert.equal(fishPlan(0,0,18).value,0);
+  assert.deepEqual(fishPlan(12,12,10).excess,[26,21,12])
+});
+
+test('第 9 层 · 核对每份冰的割线、整数格和连续解的两个上界',()=>{
+  const gain=([a,b])=>5*a+4*b;
+  for(let i=10;i<=24;i++){
+    const {cuts,limits,integer,continuous,lattice}=fishPlan(0,0,i);
+    const plans=[];
+    for(let x=0;x<=12;x++)for(let y=0;y<=12;y++){
+      if(2*x+y<=i&&x+2*y<=15&&x+y<=12)plans.push([x,y])
+    }
+    assert.deepEqual(lattice,plans);
+    assert.equal(integer.value,Math.max(...plans.map(gain)));
+    assert.equal(gain(integer.point),integer.value);
+    // 2 × ice + labor, or ice + 3 × supply. A feasible vertex reaches the tighter bound.
+    close(continuous.value,Math.min(2*i+15,i+36));
+    close(gain(continuous.point),continuous.value);
+    assert.ok(cuts.at(-1).includes(continuous.point));
+    for(const [k,polygon] of cuts.entries())for(const [x,y] of polygon){
+      assert.ok(x>=0&&x<=12&&y>=0&&y<=12);
+      for(const [a,b,c] of limits.slice(0,k))assert.ok(a*x+b*y<=c+1e-8)
+    }
   }
 });

@@ -507,3 +507,80 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  #flowPlot svg{font-size:12px}
  #flowEdges button{font-size:12px;padding:6px 4px}
 }
+
+/* Layer 9: sort a catch, clip a feasible set, then lift it by profit. */
+.stage.allocation{container-type:inline-size;min-height:418px;background:radial-gradient(ellipse at 48% 54%,#154459,#09192b 80%)}
+.allocation .canvas{pointer-events:none}
+.allocation .hud{inset:13px 20px auto}
+.allocation .hud>div:first-child{display:flex;align-items:baseline;gap:9px}
+.allocation .hudvalue{font-size:27px;color:var(--mint)}
+.allocation #legend,.allocation #hint{bottom:9px}
+#iceTools{display:flex;gap:5px}
+#icePlot,#iceCrates{position:absolute;inset:0;user-select:none}
+#icePlot.movable{touch-action:none;cursor:crosshair}
+#icePlot svg{width:100%;height:100%;pointer-events:none;font:14px var(--mono);display:block}
+#icePlot text{paint-order:stroke;stroke:#0a1c2c;stroke-width:4px;stroke-linejoin:round}
+#iceCrates:not(.flat) button{position:absolute;background:transparent;border:0;padding:0;transition:background .12s}
+#iceCrates:not(.flat) button:is(:hover,:focus-visible){box-shadow:0 0 0 2px #f6fbff;background:#edffff21}
+#iceCrates.flat{inset:20% 6%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#iceCrates.flat button{padding:3px;font-size:14px}
+#iceCrates.flat [data-type="1"]{background:#123f5f;border-color:var(--blue)}
+#iceCrates.flat [data-type="2"]{background:#423861;border-color:#c39bff}
+#icePoint{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;padding:0;border:3px solid currentColor;background:#122b42;cursor:grab;box-shadow:0 0 0 5px #e5ffff28;transition:none}
+#icePoint:active{cursor:grabbing}
+#iceStrip{padding:10px 21px;background:#0c1e30;border-top:1px solid var(--line)}
+#iceStrip>div{display:flex;gap:9px;align-items:center;font-size:14px;color:#c5dced}
+#iceStrip button{padding:4px 12px;min-height:35px}
+#iceSort span{margin-right:auto}
+#iceCuts button,#iceRound button{flex:1}
+#iceLevel{min-width:0;margin:0;flex:1}
+#iceGoal{min-width:26px;text-align:center;color:var(--orange)}
+#iceBars .row b{min-width:106px;font-size:15px}
+#iceNote{font-size:14px;color:#c0d9ec;margin-top:8px}
+#iceNote.over{color:#ff9b8e}
+#iceMath{grid-column:1/-1}
+@media(min-width:1381px){
+ .mast nav{gap:15px;padding-left:0}
+ .mast{gap:14px}
+ .mast nav a{font-size:14px}
+}
+@media(max-width:1140px) and (min-width:1001px){
+ .mast nav{gap:8px}
+ .mast nav a:before{font-size:13px}
+}
+@media(max-width:540px){
+ .mast nav a:nth-child(10):before{content:'分冰'}
+ #iceStrip{padding:10px}
+ #iceStrip>div{gap:5px;font-size:13px}
+ #iceStrip button{padding:4px 7px;font-size:13px;flex:auto}
+ #iceSort span{display:none}
+ #iceSweep button{flex:none}
+}
+@container (max-width:620px){
+ .allocation .hud{inset:13px 12px auto}
+ .allocation .hudvalue{font-size:21px}
+ .allocation #hint{display:none}
+ .allocation #legend{left:12px;font-size:12px;gap:9px}
+ #icePlot svg{font-size:12px}
+ #iceTools button{padding:5px 7px;font-size:13px}
+}
+@container (max-width:355px){
+ .allocation .hudlabel{font-size:12px;letter-spacing:0}
+ .allocation .hud>div:first-child{gap:4px}
+ .allocation #legend{font-size:11px;gap:6px;left:8px}
+ .allocation #legend i{margin-right:3px}
+}
+#iceAlert{position:absolute;top:49px;right:20px;font-size:13px;color:#ffb9af;background:#471d28e8;padding:2px 9px;border-radius:6px;pointer-events:none;z-index:1}
+#iceAlert:empty{display:none}
+#sliders.iceOnly{grid-template-columns:1fr}
+#sliders.iceOnly label:nth-child(-n+2){display:none}
+@container (max-width:540px){
+ #iceAlert{font-size:11px;top:49px;right:8px;padding:2px 4px}
+ .allocation.sorting #hint{display:block;top:47px;bottom:auto;right:12px;font-size:12px}
+ .allocation.sorting #hint:after{content:" · 点箱子切换用途"}
+ .allocation.sorting #iceAlert:not(:empty){top:auto;bottom:31px}
+}
+@media(max-width:540px){
+ .stage.allocation.sorting{height:clamp(345px,103vw,418px);min-height:345px}
+ .lab:has(.allocation) .steps button{font-size:13px;padding:7px 0}
+}

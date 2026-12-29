@@ -161,8 +161,39 @@
     const first=hours[route*2],second=hours[route*2+1];
     return elapsed<=first?Math.max(0,elapsed)/first:1+Math.min(1,(elapsed-first)/second)
   }
+  // Clip the plotting square one resource at a time. Retain each intermediate
+  // polygon so the lesson can show exactly which plans a constraint removes.
+  function fishPlan(x,y,ice){
+    const limits=[[2,1,ice],[1,2,15],[1,1,12]];
+    const used=limits.map(([a,b])=>a*x+b*y);
+    const excess=limits.map(([, ,c],i)=>Math.max(0,used[i]-c));
+    const profit=([u,v])=>5*u+4*v;
+    const possible=(u,v)=>u>=0&&v>=0&&limits.every(([a,b,c])=>a*u+b*v<=c+1e-9);
+    const cuts=[[[0,0],[12,0],[12,12],[0,12]]];
+    for(const [a,b,c] of limits){
+      const polygon=cuts.at(-1),next=[];
+      for(const [j,[u,v]] of polygon.entries()){
+        const [s,t]=polygon[(j+1)%polygon.length];
+        const d=a*u+b*v-c,e=a*s+b*t-c;
+        if(d<=1e-9)next.push([u,v]);
+        if((d>1e-9&&e< -1e-9)||(e>1e-9&&d< -1e-9)){
+          const k=d/(d-e);
+          next.push([u+k*(s-u),v+k*(t-v)])
+        }
+      }
+      cuts.push(next)
+    }
+    const lattice=[];
+    for(let u=0;u<=12;u++)for(let v=0;v<=12;v++)if(possible(u,v))lattice.push([u,v]);
+    function best(points){
+      const point=points.reduce((a,b)=>profit(a)>profit(b)?a:b);
+      return {point,value:+profit(point).toFixed(9)}
+    }
+    return {x,y,ice,limits,used,excess,cuts,lattice,value:possible(x,y)?profit([x,y]):null,
+      integer:best(lattice),continuous:best(cuts.at(-1))}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

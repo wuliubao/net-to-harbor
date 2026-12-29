@@ -45,7 +45,12 @@
     intro:'渔场每天要往冷库送 20 吨鱼。两艘船分别经北港和南港出发。先看谁先到，再算一天最多运多少吨。',
     steps:['比航时','装船','找瓶颈','试扩建'],controls:[['北线后段容量','吨/日',0,22]],
     cases:[['窄码头',1,8],['刚好匹配',1,14],['继续扩建',1,20]],
-    limits:'航段单向通行，两条线没有共用运力。航时按单次行程计算，容量表示每天能通过的吨数。忽略等候、跨日库存和回程调度。每点一次加 1 代表每天多安排 1 吨。北线后段为 0 时，北线停航。'}
+    limits:'航段单向通行，两条线没有共用运力。航时按单次行程计算，容量表示每天能通过的吨数。忽略等候、跨日库存和回程调度。每点一次加 1 代表每天多安排 1 吨。北线后段为 0 时，北线停航。'},
+    {title:'鲜卖更赚钱，为什么还要留鱼加工？',label:'第 9 层　/　一箱冰给谁',topic:'可行域与线性规划',
+    intro:'今天到了 12 吨鱼。鲜卖每吨赚 5 个单位，加工每吨赚 4 个。冰和工时有限，怎么分才能赚得最多？',
+    steps:['分鱼','划边界','推收益线','整吨交付'],controls:[['鲜卖 x','吨',0,12],['加工 y','吨',0,12],['可用冰 I','份',10,24]],
+    cases:[['只卖鲜鱼',0,9,0,18],['混合订单',1,7,4,18],['多一份冰',3,8,3,19]],
+    limits:'每箱代表 1 吨，12 吨是当日可用的上限，鱼可以留存。每吨收益和资源消耗固定，不计留存成本。连续模型允许拆分订单，实际装箱只接受整吨。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -331,6 +336,10 @@
   function lesson7(){return memoryLab.lesson(step,p[0]/100)}
   const flowLab=createFlowLab($('flowPlot'),()=>{stop();choice=-1;render()},j=>{stop();setStep(j)});
   function lesson8(){return flowLab.lesson(step,p[0])}
+  const iceLab=createIceLab($('icePlot'),(values={})=>{
+    stop();choice=-1;Object.assign(p,values);render()
+  });
+  function lesson9(){return iceLab.lesson(step,p)}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -347,6 +356,11 @@
     $('stage').classList.toggle('twins',layer===5);
     ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
     $('play').hidden=layer===5;
+    $('stage').classList.remove('sorting');
+    $('sliders').classList.remove('iceOnly');
+    $('stage').classList.toggle('allocation',layer===9);
+    ['icePlot','iceTools','iceStrip','iceStats','iceMath'].forEach(id=>$(id).hidden=layer!==9);
+    if(layer===9)iceLab.enter(0,p);
     $('stage').classList.toggle('shipping',layer===8);
     ['flowPlot','flowTools','flowStrip','flowStats','flowMath'].forEach(id=>$(id).hidden=layer!==8);
     if(layer===8)flowLab.enter(0);
@@ -473,7 +487,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -521,13 +535,14 @@
     $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
     if(layer===7)memoryLab.panel(d);
     if(layer===8)flowLab.panel(d);
+    if(layer===9)iceLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -541,8 +556,10 @@
   new ResizeObserver(()=>{if(layer===6&&!scene)riskLab.draw(lesson6().m,null)}).observe($('riskPlot'));
   new ResizeObserver(()=>{if(layer===7&&!scene)memoryLab.draw(lesson7().m,null)}).observe($('memoryPlot'));
   new ResizeObserver(()=>{if(layer===8&&!scene)flowLab.draw(lesson8().m,null)}).observe($('flowPlot'));
+  new ResizeObserver(()=>{if(layer===9&&!scene)iceLab.draw(lesson9().m,null)}).observe($('icePlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
+    if(layer===9){choice=-1;iceLab.enter(step,p)}
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===7){choice=-1;memoryLab.enter(step)}
     if(layer===8){choice=-1;flowLab.enter(step,preset,p[0])}
