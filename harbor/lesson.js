@@ -15,7 +15,12 @@
     intro:'调查船只有一条记录。年初有 80 吨鱼，一年净增 24 吨。三位船长各画了一条线。拖动取样线，找出他们意见不同的地方。',
     steps:['看记录','试空湾','到上限','再采样'],controls:[['年初鱼量','吨',0,200]],samples:[80,0,200,160],
     cases:[['唯一记录',0,80],['一条不剩',1,0],['达到容量',2,200]],
-    limits:'只看捕捞前一年的自然净增量。假设海湾封闭，没有迁入、迁出和投苗。把环境容量 K 暂定为 200 吨，达到容量时净增长为 0。三个公式都是候选。这里没有考虑温度、食物变化或测量误差。还要在不同存量下采样，才能检验绿线和其中的参数 0.5。'}
+    limits:'只看捕捞前一年的自然净增量。假设海湾封闭，没有迁入、迁出和投苗。把环境容量 K 暂定为 200 吨，达到容量时净增长为 0。三个公式都是候选。这里没有考虑温度、食物变化或测量误差。还要在不同存量下采样，才能检验绿线和其中的参数 0.5。'},
+    {title:'五次调查，能算出增长系数吗？',label:'第 3 层　/　给模型定参数',topic:'残差与最小二乘',
+    intro:'上一层暂时把增长系数定为 0.5。现在调查船带回了五条记录。保持海湾容量 200 吨不变，拖动曲线顶端，试着让它靠近五个白点。',
+    steps:['调曲线','看残差','找谷底','算最优'],controls:[['增长系数 r','',.2,.8,.0001]],
+    cases:[['先试一条',0,.38],['靠近谷底',3,.5003],['故意偏高',0,.68]],
+    limits:'五次调查来自同一海湾，年初鱼量 B 和一年净增量 G 都以吨计。假设环境容量 K 固定，五次观测等权，暂不考虑 B 的测量误差。残差的单位是吨，平方的单位是吨²。较大的误差会对结果影响更大，若有异常点，可再比较绝对误差。最小二乘只保证在这组记录和这个模型里平方和最小。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -28,6 +33,84 @@
     $('split').setAttribute('aria-label',label);
     $('split').querySelector('span').textContent=label;
   }
+  const fitPlot=createFitPlot($('fitPlot'),r=>{stop();p[0]=r;choice=-1;render()},selectSurvey);
+  let lossView=false,zoom=false,squares=false,selected=2;
+  function selectSurvey(j){stop();selected=j;render()}
+  function setFitView(loss){
+    stop();lossView=loss;render()
+  }
+  $('curveView').onclick=()=>setFitView(false);
+  $('lossView').onclick=()=>setFitView(true);
+  $('fitDetail').onclick=()=>{
+    stop();
+    if(lossView){
+      zoom=!zoom;
+      if(zoom&&(p[0]<.499||p[0]>.501))p[0]=+HarborModel.fit(p[0]).bestRate.toFixed(4)
+    }else squares=!squares;
+    render()
+  };
+  $('obsRows').onclick=e=>{
+    const btn=e.target.closest('button');
+    if(btn){lossView=false;selectSurvey(+btn.dataset.point)}
+  };
+  function lesson3(){
+    const r=p[0],m=HarborModel.fit(r),d=m.points[selected],best=m.bestRate.toFixed(5);
+    if(r<.499||r>.501)zoom=false;
+    Object.assign(m,{selected,loss:lossView,zoom:lossView&&zoom,squares:!lossView&&squares,reveal:step===3||zoom});
+    const heading=['先让曲线靠近五个点','预测高了，还是低了？','五个误差，怎么合起来？','把谷底的位置算出来'][step];
+    const direction=Math.abs(d.residual)<1e-10?'刚好一致':`预测偏${d.residual>0?'低':'高'} ${fmt(Math.abs(d.residual))} 吨`;
+    const text=[
+      (lossView?'每个亮点位置代表一种 r 和对应的平方和。左右拖动，看看它们怎样一起变。':'白点是调查记录，绿线是模型预测。上下拖动绿线，两端始终为零。')+`年初有 ${d.stock} 吨鱼时，模型预测净增 ${fmt(d.predicted)} 吨。`,
+      `看第 ${selected+1} 次调查，${direction}。`+(m.squares?`用残差棒当边长，这块正方形的面积约为 ${fmt(d.square)} 吨²。把边长翻倍，面积会变成四倍。`:lossView?'切到「拟合曲线」，点白点对照观测和预测。':'橙棒表示低估，紫棒表示高估。点「展开平方」，看看每根棒对总误差的影响。'),
+      `五个残差直接相加得 ${fmt(m.sum)} 吨。为避免正负抵消，把各项平方再相加，得到损失 S。${lossView?'左右拖动亮点，试着走到谷底。':'切到「损失曲线」，看看哪个 r 让 S 最小。'}`,
+      `令 u = B(1 − B/200)，预测就是 r × u。把五个残差的平方相加并配方，就能算出最佳系数。${r===.5003?'这个刻度最接近谷底。下方可展开配方过程。':'点「靠近谷底」，对照你选的系数。'}`
+    ][step];
+    const quiz=[
+      ['只增大 r，曲线上哪个位置会升高？',['0 吨','100 吨','200 吨'],1,'两端的增长都是 0。中间 B = 100 时，预测值是 50r。'],
+      ['观测为 20 吨，预测为 21 吨，残差是多少？',['−1 吨','0 吨','1 吨'],0,'残差用观测减预测。负号说明模型高估了增长。'],
+      ['两个残差分别为 +3 和 −3 吨，平方和是多少？',['0 吨²','6 吨²','18 吨²'],2,'直接相加会抵消，平方后相加得到 9 + 9 = 18 吨²。'],
+      ['找到了最小平方和，能保证下一次也预测得准吗？',['能保证','还得验证'],1,'这里只比较了五次调查的拟合误差。下一层将藏起几次调查，检验新数据上的表现。']
+    ][step];
+    const code=[`r = ${r.toFixed(4)}`,`B = [${m.points.map(t=>t.stock).join(', ')}]`,
+      `G = [${m.points.map(t=>t.observed).join(', ')}]`,'u = [b * (1 - b / 200) for b in B]',
+      'e = [g - r*x for g, x in zip(G, u)]','S = sum(v*v for v in e)','num = sum(g*x for g, x in zip(G, u))',
+      'best = num / sum(x*x for x in u)','print([round(v, 4) for v in e])','print(round(S, 4), round(best, 5))'];
+    return {m,heading,text,hud:['残差平方和',m.sse.toFixed(4),'吨²'],
+      formula:[`预测净增量 G = rB(1 − B/200)`,`第 ${selected+1} 次残差 = 观测 − 预测`,'S = 五次残差的平方和','最优 r = Σ(uG) ÷ Σ(u²)'][step],
+      value:[`${r.toFixed(4)} × ${d.u} = ${fmt(d.predicted)} 吨`,`${d.observed} − ${fmt(d.predicted)} = ${fmt(d.residual)} 吨`,
+        `S(${r.toFixed(4)}) ≈ ${fmt(m.sse)} 吨²`,`${m.sumUG} ÷ ${m.sumUU} ≈ ${best}`][step],
+      rows:[],key:lossView?[[blue,'平方和 S'],[mint,'当前 r'],[orange,'谷底']]:
+        [[ice,'观测'],[mint,'预测'],[orange,'低估'],['#bd9aff','高估']],
+      quiz,code,line:[3,4,5,7][step]}
+  }
+  function fitPanel(m){
+    $('curveView').setAttribute('aria-pressed',String(!m.loss));
+    $('lossView').setAttribute('aria-pressed',String(m.loss));
+    $('fitDetail').textContent=m.loss?(m.zoom?'查看全图':'谷底特写'):(m.squares?'收起平方':'展开平方');
+    $('fitDetail').title=m.loss?'切换到 0.499 至 0.501，超出范围时定位到最优刻度':'用正方形的面积表示每项残差平方';
+    $('fitDetail').setAttribute('aria-pressed',String(m.zoom||m.squares));
+    $('hint').textContent=m.loss?'左右拖动调节 r':m.squares?'拖空白处旋转 · 拖圆环调节 r':'上下拖动调节 r · 点白点看残差';
+    const table=$('obsRows');
+    if(!table.children.length){
+      table.innerHTML=m.points.map((d,j)=>`<button data-point="${j}"><span>${d.stock}</span><span>${d.observed}</span><span></span><span></span><span></span></button>`).join('');
+    }
+    m.points.forEach((d,j)=>{
+      const btn=table.children[j],sign=d.residual>1e-10?'+':'';
+      btn.setAttribute('aria-pressed',String(j===m.selected));
+      btn.setAttribute('aria-label',`第 ${j+1} 次，存量 ${d.stock} 吨，观测 ${d.observed} 吨，预测 ${fmt(d.predicted)} 吨，残差 ${fmt(d.residual)} 吨，平方 ${fmt(d.square)} 吨平方`);
+      btn.children[2].textContent=fmt(d.predicted);
+      btn.children[3].textContent=sign+fmt(d.residual);
+      btn.children[3].style.color=Math.abs(d.residual)<1e-10?mint:d.residual>0?orange:'#bd9aff';
+      btn.children[4].textContent=fmt(d.square)
+    });
+    const sumGG=m.points.reduce((s,d)=>s+d.observed**2,0);
+    const gap=m.sumUU*(m.r-m.bestRate)**2;
+    const difference=gap<1e-8?'不到 0.00000001':'约为 '+fmt(gap,8);
+    $('proof').innerHTML=`<p>固定容量 K = 200 吨。对每次调查，先算 u = B(1 − B/200)。五个 u 分别为 ${m.points.map(d=>d.u).join('、')}，预测值为 ru。符号 Σ 表示把五次调查的对应项加起来。</p>
+    <p>展开每一项再合并，S(r) = Σ(G − ru)² = ${sumGG} − ${2*m.sumUG}r + ${m.sumUU}r²。</p>
+    <p>配成平方，S(r) = ${m.sumUU}(r − ${m.sumUG}/${m.sumUU})² + (${sumGG} − ${m.sumUG}²/${m.sumUU})。括号里的平方最小是零，所以 r = ${m.sumUG}/${m.sumUU} ≈ ${m.bestRate.toFixed(7)} 时，S 最小，约为 ${m.minimum.toFixed(7)} 吨²。</p>
+    <p>滑块每格为 0.0001，最接近谷底的刻度是 ${m.bestRate.toFixed(4)}。当前平方和与理论最小值的差${difference} 吨²。</p>`
+  }
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -38,12 +121,16 @@
     $('stage').classList.toggle('measure',layer===1);
     $('stage').classList.toggle('growth',layer===2);
     $('growthPlot').hidden=layer!==2;
-    $('world').tabIndex=layer===2?-1:0;
-    $('world').setAttribute('aria-hidden',String(layer===2));
+    $('stage').classList.toggle('fitting',layer===3);
+    ['fitPlot','fitTools','derivation','observations'].forEach(id=>$(id).hidden=layer!==3);
+    $('accounts').hidden=layer===3;
+    $('world').tabIndex=layer>=2?-1:0;
+    $('world').setAttribute('aria-hidden',String(layer>=2));
+    lossView=zoom=squares=false;selected=2;fitPlot.reset();
     plotView(false);
     $('steps').innerHTML=l.steps.map((t,j)=>`<button data-s="${j}"><b>0${j+1}</b>${t}</button>`).join('');
     $('sliders').style.setProperty('--cols',l.controls.length);
-    $('sliders').innerHTML=l.controls.map(([n,u,min,max],j)=>`<label><span><span id="param${j}">${n}</span><output id="val${j}"></output></span><input type="range" min="${min}" max="${max}" aria-label="${n}" id="paramSlider${j}"></label>`).join('');
+    $('sliders').innerHTML=l.controls.map(([n,u,min,max,inc=1],j)=>`<label><span><span id="param${j}">${n}</span><output id="val${j}"></output></span><input type="range" min="${min}" max="${max}" step="${inc}" aria-label="${n}" id="paramSlider${j}"></label>`).join('');
     l.controls.forEach((c,j)=>$('paramSlider'+j).oninput=e=>{
       stop();choice=-1;p[j]=Number(e.target.value);
       if(!layer)step=Math.max(step,j);
@@ -54,14 +141,14 @@
       try{scene=harborScene($('world'))}catch(e){console.warn('3D',e);fallback()}
     }
     $('motion').hidden=!!layer||!scene;
-    $('wire').hidden=layer===2||!scene;
-    $('camera').hidden=!scene;
+    $('wire').hidden=layer>=2||!scene;
+    $('camera').hidden=!scene||layer===3;
     $('split').hidden=layer!==2||!scene;
-    $('fallback').hidden=!!scene||layer===2;
+    $('fallback').hidden=!!scene||layer>=2;
     if(wire)toggleWire();render();window.scrollTo(0,0);
   }
   function fallback(){
-    scene=null;$('fallback').hidden=layer===2;
+    scene=null;$('fallback').hidden=layer>=2;
     plotView(false);$('split').hidden=true;
     $('wire').hidden=$('camera').hidden=$('motion').hidden=true;$('hint').textContent='';
   }
@@ -148,7 +235,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -160,10 +247,11 @@
     $('accounts').innerHTML=d.rows.map(([n,v,c])=>`<div class="row" style="--color:${c}"><span>${n}</span><div class="line"><i style="width:${100*v/mx}%"></i></div><b>${fmt(v,layer===2?4:3)} 吨</b></div>`).join('');
     $('legend').innerHTML=d.key.map(([c,s])=>`<span><i style="background:${c}"></i>${s}</span>`).join('');
     $('hint').textContent=layer===2?(separate?'拖圆点取样 · 拖空白处旋转':scene?'拖动虚线取样':'平面图 · 拖动虚线取样'):scene?'拖动旋转 · 滚轮缩放':'';
+    if(layer===3)fitPanel(d.m);
     $('param0').textContent=layer===1&&step===3?'平均鱼长':l.controls[0][0];
     $('paramSlider0').setAttribute('aria-label',$('param0').textContent);
     l.controls.forEach(([,u,min,max],j)=>{
-      const el=$('paramSlider'+j);el.value=p[j];el.style.setProperty('--fill',100*(p[j]-min)/(max-min)+'%');$('val'+j).textContent=p[j]+' '+u;
+      const el=$('paramSlider'+j);el.value=p[j];el.style.setProperty('--fill',100*(p[j]-min)/(max-min)+'%');$('val'+j).textContent=layer===3?p[j].toFixed(4):p[j]+' '+u;
     });
     const [ask,options,correct,why]=d.quiz;
     if($('guess').textContent!==ask){
@@ -184,16 +272,25 @@
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    if(scene)try{scene.update({layer,p,step,m:d.m,plot})}catch(e){console.warn(e);fallback()}
+    const chart=layer===2?plot:layer===3?fitPlot:null;
+    if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
-      if(layer===2){$('world').replaceChildren();plot.draw(d.m,null)}
+      if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
       else flat(d.m)
     }
   }
   new ResizeObserver(()=>{if(layer===2&&!scene)plot.draw(HarborModel.growth(p[0]),null)}).observe($('growthPlot'));
+  new ResizeObserver(()=>{if(layer===3&&!scene)fitPlot.draw(lesson3().m,null)}).observe($('fitPlot'));
   function setStep(j){
     step=j;
     if(layer===2){p[0]=lessons[layer].samples[j];choice=-1}
+    if(layer===3){
+      choice=-1;lossView=j>=2;zoom=j===3;squares=j===1;selected=2;
+      if(j===0)p[0]=.38;
+      if(j===1)p[0]=.68;
+      if(j===3)p[0]=.5003;
+      fitPlot.reset()
+    }
     render()
   }
   function stop(){clearInterval(timer);timer=0;playLabel()}
@@ -213,7 +310,9 @@
   $('presets').onclick=e=>{
     let b=e.target.closest('button');if(!b)return;
     stop();const [,s,...values]=lessons[layer].cases[+b.dataset.case];
-    p=values;choice=-1;setStep(s);scene?.home()
+    p=values;choice=-1;
+    if(layer===3){render();return}
+    setStep(s);scene?.home()
   };
   $('choices').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;

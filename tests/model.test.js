@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -52,4 +52,35 @@ test('第 2 层 · 逐吨核对公式、峰值、预测间距和取样范围',()
     assert.equal(closest>=24,B===200);
     assert.equal(closest===0,[0,80,120].includes(B));
   }
+});
+test('第 3 层 · 讲义中的五次调查与三个预设',()=>{
+  const m=fit(.5);
+  assert.deepEqual(m.points.map(p=>[p.stock,p.observed]),[[20,10],[60,20],[100,26],[140,20],[180,10]]);
+  assert.deepEqual(m.points.map(p=>p.u),[18,42,50,42,18]);
+  assert.deepEqual(m.points.map(p=>p.residual),[1,-1,1,-1,1]);
+  assert.equal(m.sum,1);assert.equal(m.sse,5);
+  close(fit(.38).sse,101.6144);close(fit(.5003).sse,4.99940084);
+  close(fit(.68).sse,220.5824);
+  close(capacityTerm(0),0);close(capacityTerm(200),0);
+  for(let B=0;B<=200;B++)close(.5*capacityTerm(B),growth(B).values[2]);
+});
+test('第 3 层 · 解析解、配方与抵消误差',()=>{
+  const m=fit(3340/6676);
+  close(m.sumUG,3340);close(m.sumUU,6676);close(m.r,m.bestRate);
+  close(m.sse,m.minimum);close(m.minimum,1676-3340**2/6676);
+  close(m.points.reduce((s,p)=>s+p.u*p.residual,0),0);
+  const zero=fit(86/170);
+  close(zero.sum,0);assert.ok(zero.sse>m.minimum);
+});
+test('第 3 层 · 全部 6001 个刻度的两幅图使用同一损失',()=>{
+  let lowest=Infinity,best;
+  for(let i=2000;i<=8000;i++){
+    const r=i/10000,m=fit(r);
+    const direct=2*(10-18*r)**2+2*(20-42*r)**2+(26-50*r)**2;
+    close(m.sse,direct);close(loss(r),direct);
+    assert.ok(m.sse>=m.minimum&&m.sse<=640);
+    if(r>=.499&&r<=.501)assert.ok(m.sse>=4.999&&m.sse<=5.011);
+    if(direct<lowest){lowest=direct;best=r}
+  }
+  assert.equal(best,.5003);
 });

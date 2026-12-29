@@ -337,7 +337,7 @@ window.harborScene = function (el) {
   }
   function home(){
     if(!state)return;
-    if(state.layer===2){draw();return}
+    if(state.plot){draw();return}
     orbit.minPolarAngle=state.layer?.48:.51;
     orbit.maxPolarAngle=state.layer?2.35:Math.PI/2-.03;
     camera.position.set(...(state.layer?(state.step===1?[9,4.3,26]:[0,0,26]):[7.2,7.35,25]));
@@ -345,7 +345,7 @@ window.harborScene = function (el) {
   }
   function draw(){
     if(!state||!visible)return;
-    if(state.layer===2){state.plot.draw(state.m,renderer);return}
+    if(state.plot){state.plot.draw(state.m,renderer);return}
     if(!state.layer){
       shoal(clock);
       boat.position.y=.038+.044*Math.sin(clock*1.6);
@@ -384,9 +384,9 @@ window.harborScene = function (el) {
     update(s){
       const changed=!state||state.layer!==s.layer;
       const newView=s.layer===1&&state&&state.step!==s.step&&(s.step===1||state.step===1);
-      state=s;orbit.enabled=s.layer!==2;
+      state=s;orbit.enabled=!s.plot;
       bay.visible=!s.layer;lab.visible=s.layer===1;if(s.layer===1)specimens();
-      if(changed){if(s.layer!==2)home();size()}else if(newView)home();else draw();wake()
+      if(changed){if(!s.plot)home();size()}else if(newView)home();else draw();wake()
     },
     home,wire:toggleWire,
     pause(off){playing=!off;if(playing)wake()}

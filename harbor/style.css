@@ -54,3 +54,72 @@ h1,h2,p,pre{margin:0}header{border-bottom:1px solid #203044;background:#08111ec9
 @media(max-width:1110px){.wrap{width:95%}.columns{gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(321px,1fr)}.opening p{font-size:14px}.lecture{padding-inline:18px}.controls{padding-inline:15px}#sliders{gap:14px}label span{font-size:14px}.steps b,#hint{display:none}#presets{gap:6px}.scenarios{gap:10px}#presets button{padding:5px 9px}}
 @media(max-width:900px){.wrap{width:93%}.mast{gap:10px}.columns,.supplement{grid-template-columns:minmax(0,1fr)}.opening{display:block;padding:18px 1px}.opening p{max-width:none;margin-top:8px;font-size:15px}.stage{height:clamp(335px,60vw,465px)}.brand{font-size:17px}.steps b{display:inline}.mast{flex-wrap:wrap;min-height:62px}.lecture{padding:20px}.timeline{gap:8px}.supplement{gap:14px}.lecture p{font-size:16px}}
 @media(max-width:650px){.mast{padding-top:12px;gap:8px}.brand{gap:7px;font-size:16px}.brand svg{width:32px;height:28px}nav{order:3;width:100%;padding:0;gap:24px}nav a{padding:3px 1px 9px;font-size:14px}.book{padding:5px 9px;font-size:13px}h1{font-size:23px}.overline{font-size:13px}.opening{padding:15px 0 14px}.opening p{font-size:14px;line-height:1.65}.hud{inset:12px 13px auto}.hudlabel{font-size:13px}.hudvalue{font-size:25px}.tools button{padding:5px 8px;height:31px}.tools span,.steps b{display:none}.timeline{padding:9px;gap:5px}.steps{gap:1px}.steps button{font-size:14px;border-radius:7px}#play{width:32px;height:34px}.controls{padding:13px 14px}#sliders{display:flex;flex-direction:column;gap:9px}label{display:flex;align-items:center;gap:12px}label>span{min-width:140px;flex:none}label input[type=range]{min-width:0;flex:1}label>span>span{min-width:0}output{font-size:15px}input[type=range]{margin:0}#legend{bottom:10px;left:12px;gap:10px;font-size:12px}.scenarios>span{display:none}#presets{width:100%;gap:5px}#presets button{flex:auto;font-size:13px;padding:6px 8px}.lecture{padding:17px}.supplement details{padding:12px 15px}.stage{height:clamp(314px,80vw,382px)}.stage.measure{height:clamp(280px,68vw,345px)}#fallback{bottom:30px;font-size:12px}footer{font-size:12px}.challenge p{font-size:15px}}
+
+/* Layer 3. Keep survey columns steady while the rate moves. */
+.stage.fitting{background:radial-gradient(ellipse at 48% 68%,#143651,#09192a 80%)}
+.fitting .hud{inset:15px 20px auto;align-items:center}
+.fitting .hud>div:first-child{display:flex;align-items:baseline;gap:9px}
+.fitting .hudlabel{letter-spacing:.03em}
+.fitting .hudvalue{font-size:26px}
+.fitting .hudvalue small{font-size:14px}
+#fitTools,.switch{display:flex;gap:8px}
+#fitTools button{height:34px;font-size:14px;padding:5px 10px}
+#fitTools button[aria-pressed=true]{background:#10403f;color:var(--mint);border-color:#347d77}
+#fitTools .switch{gap:0}
+.switch button:first-child{border-radius:8px 0 0 8px}
+.switch button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+#fitPlot{position:absolute;inset:0;cursor:ns-resize;user-select:none;touch-action:none}
+#fitPlot.squares{cursor:grab}
+#fitPlot.loss,#fitPlot.loss #fitHandle{cursor:ew-resize}
+#fitPlot svg{display:block;width:100%;height:100%;pointer-events:none;font:13px var(--mono)}
+#fitHandle{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;display:grid;place-items:center;background:#103642;border-radius:50%;border:2px solid var(--mint);box-shadow:0 0 0 5px #5cebc021;cursor:ns-resize}
+#fitHandle:before{content:"";position:absolute;inset:-9px}
+#fitHandle:after{content:"↕";color:var(--mint);font:700 16px/1 sans-serif}
+.loss #fitHandle:after{content:"↔"}
+.fitting #legend,.fitting #hint{bottom:10px}
+.fitting #legend{gap:14px}
+#observations{margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.obsHead,#obsRows button{display:grid;grid-template-columns:.65fr .65fr 1.25fr 1.25fr 1.35fr;align-items:center;padding:4px 8px;gap:4px;text-align:right;width:100%;border:1px solid transparent}
+.obsHead{color:var(--soft);font-size:13px}
+#obsRows button{font:14px/1.45 var(--mono);color:#deecf7;background:transparent;border-radius:6px}
+#obsRows button:hover{background:#172f43}
+#obsRows button[aria-pressed=true]{background:#123639;border-color:#276260}
+#obsRows button span:nth-child(3){color:var(--mint)}
+#obsRows button span:first-child,.obsHead span:first-child{text-align:left}
+#derivation{grid-column:1/-1}
+#proof p{line-height:1.8}
+@media(max-width:1000px){nav{gap:16px;padding-left:0}.mast{gap:14px}.brand{font-size:17px}}
+@media(max-width:850px){nav{order:3;width:100%;gap:25px}nav a{padding-bottom:9px}.mast{padding-top:10px;gap:8px}}
+@media(max-width:940px) and (min-width:901px){.fitting .hud{inset-inline:12px}#fitTools button{padding-inline:7px}}
+@media(max-width:650px){
+ .mast nav{gap:0;justify-content:space-between}
+ nav a{font-size:clamp(12px,3.5vw,14px);padding-inline:0}
+ .fitting #legend{gap:13px}
+ .stage.fitting{height:clamp(412px,97vw,465px)}
+ #fitPlot svg{font-size:12px}
+ #fitTools button{font-size:13px;height:32px;padding-inline:9px}
+ #fitTools{gap:6px}
+ .fitting .hud{inset:12px 14px auto}
+ .fitting .hudvalue{font-size:23px}
+ .fitting .hudlabel{letter-spacing:0}
+ .fitting .hud>div:first-child{gap:6px}
+}
+@media(max-width:580px){
+ .fitting .hud{flex-direction:column;align-items:flex-start;gap:8px}
+ #fitTools{gap:10px}
+ #fitTools button{padding-inline:11px}
+}
+@media(max-width:400px){
+ #obsRows button{font-size:13px}
+ .obsHead,#obsRows button{padding-inline:4px;gap:2px}
+ .fitting #legend{gap:9px;font-size:11px}
+}
+@media(max-width:350px){
+ .mast .brand{font-size:14px;gap:5px}
+ .mast .book{font-size:12px;padding-inline:7px}
+ .mast{column-gap:4px}
+ .mast nav a{font-size:11px}
+ #obsRows button{font-size:12px}
+ .fitting .hud{inset-inline:10px}
+ #fitTools button{padding-inline:8px}
+}
