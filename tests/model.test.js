@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -83,4 +83,40 @@ test('第 3 层 · 全部 6001 个刻度的两幅图使用同一损失',()=>{
     if(direct<lowest){lowest=direct;best=r}
   }
   assert.equal(best,.5003);
+});
+test('第 4 层 · 揭晓前只给训练点，揭晓不改变模型',()=>{
+  const before=validate(80),after=validate(80,true);
+  assert.equal(before.validation,null);assert.equal(before.validationMAE,null);
+  assert.deepEqual(before.predictions,after.predictions);
+  assert.deepEqual(before.training,after.training);
+  assert.deepEqual(before.trainMAE,after.trainMAE);
+  assert.equal(before.trainMAE[1],0);
+  close(before.bestRate,fit(.38).bestRate);
+  for(const d of before.training)close(d.predictions[1],d.observed);
+});
+test('第 4 层 · 同一组四次新调查与讲义中的三个预设',()=>{
+  const {validation,validationMAE}=validate(40,true);
+  assert.deepEqual(validation.map(p=>[p.stock,p.observed]),[[40,16],[80,24],[120,24],[160,16]]);
+  for(const [b,blue,purple] of [[80,24.0144,24.375],[40,16.0096,14.375],[0,0,10.375]]){
+    const v=validate(b,true);
+    close(+v.predictions[0].toFixed(4),blue);close(v.predictions[1],purple);
+    assert.deepEqual(v.validationMAE,validationMAE);
+  }
+  close(validationMAE[0],80/6676);close(validationMAE[1],1);
+  assert.equal(+validationMAE[0].toFixed(3),.012);
+  for(const p of validation){
+    assert.ok(p.errors[0]<.016);
+    close(p.errors[1],p.stock===40||p.stock===160?1.625:.375);
+  }
+});
+test('第 4 层 · 用对称多项式独立核对插值与外推区间',()=>{
+  for(let B=0;B<=200;B++){
+    const t=(B-100)/40;
+    const [fitValue,interpolated]=predict(B);
+    close(fitValue,3340/6676*B*(1-B/200));
+    close(interpolated,26+(2*t**4-20*t*t)/3);
+    assert.equal(validate(B).outside,B<20||B>180);
+    for(const x of [fitValue,interpolated])assert.ok(x>=0&&x<=32);
+  }
+  assert.deepEqual(predict(0),predict(200))
 });

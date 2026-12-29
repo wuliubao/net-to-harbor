@@ -44,7 +44,29 @@
     const sse=points.reduce((s,d)=>s+d.square,0);
     return {r,points,sum,sse,sumUG,sumUU,bestRate,minimum};
   }
-  const model={mass,measure,ledger,growth,capacityTerm,fit,loss};
+  // Both predictors are fixed by the same five surveys. The four extra
+  // observations are used for scoring only, never for fitting.
+  const heldOut=[[40,16],[80,24],[120,24],[160,16]];
+  function interpolate(B){
+    return surveys.reduce((total,{stock:x,observed:y})=>{
+      const weight=surveys.reduce((w,{stock:z})=>x===z?w:w*(B-z)/(x-z),1);
+      return total+y*weight
+    },0)
+  }
+  const predict=B=>[bestRate*capacityTerm(B),interpolate(B)];
+  function score(stock,observed){
+    const predictions=predict(stock);
+    return {stock,observed,predictions,errors:predictions.map(v=>Math.abs(v-observed))}
+  }
+  const mae=points=>[0,1].map(i=>points.reduce((s,p)=>s+p.errors[i],0)/points.length);
+  function validate(stock,reveal=false){
+    const training=surveys.map(d=>score(d.stock,d.observed));
+    const validation=reveal?heldOut.map(([x,y])=>score(x,y)):null;
+    return {stock,predictions:predict(stock),training,trainMAE:mae(training),
+      validation,validationMAE:reveal?mae(validation):null,
+      outside:stock<training[0].stock||stock>training.at(-1).stock,bestRate};
+  }
+  const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

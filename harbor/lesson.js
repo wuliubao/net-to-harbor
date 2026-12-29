@@ -20,7 +20,12 @@
     intro:'上一层暂时把增长系数定为 0.5。现在调查船带回了五条记录。保持海湾容量 200 吨不变，拖动曲线顶端，试着让它靠近五个白点。',
     steps:['调曲线','看残差','找谷底','算最优'],controls:[['增长系数 r','',.2,.8,.0001]],
     cases:[['先试一条',0,.38],['靠近谷底',3,.5003],['故意偏高',0,.68]],
-    limits:'五次调查来自同一海湾，年初鱼量 B 和一年净增量 G 都以吨计。假设环境容量 K 固定，五次观测等权，暂不考虑 B 的测量误差。残差的单位是吨，平方的单位是吨²。较大的误差会对结果影响更大，若有异常点，可再比较绝对误差。最小二乘只保证在这组记录和这个模型里平方和最小。'}
+    limits:'五次调查来自同一海湾，年初鱼量 B 和一年净增量 G 都以吨计。假设环境容量 K 固定，五次观测等权，暂不考虑 B 的测量误差。残差的单位是吨，平方的单位是吨²。较大的误差会对结果影响更大，若有异常点，可再比较绝对误差。最小二乘只保证在这组记录和这个模型里平方和最小。'},
+    {title:'旧数据全答对，新数据也准吗？',label:'第 4 层　/　藏起四次调查',topic:'插值与外部检验',
+    intro:'同一座海湾，九次调查。用五次记录画出两条曲线，留下四次检验预测。先猜哪条线更准，再揭开答案。',
+    steps:['先预测','揭四点','比误差','试外推'],controls:[['取样位置','吨',0,200,5]],
+    cases:[['先猜',0,80],['揭开四点',1,40],['空海检验',3,0]],
+    limits:'九次调查都是教学模拟数据。四个验证点特意选在容量曲线附近，只演示检验方法。换一批数据，结果可能改变。若根据验证结果调整模型，最后应另留一批没用过的测试数据。验证点都在 20 至 180 吨之间，不能据此保证范围外的预测可靠。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -111,6 +116,85 @@
     <p>配成平方，S(r) = ${m.sumUU}(r − ${m.sumUG}/${m.sumUU})² + (${sumGG} − ${m.sumUG}²/${m.sumUU})。括号里的平方最小是零，所以 r = ${m.sumUG}/${m.sumUU} ≈ ${m.bestRate.toFixed(7)} 时，S 最小，约为 ${m.minimum.toFixed(7)} 吨²。</p>
     <p>滑块每格为 0.0001，最接近谷底的刻度是 ${m.bestRate.toFixed(4)}。当前平方和与理论最小值的差${difference} 吨²。</p>`
   }
+  let lens=-1,forecast=-1;
+  const validator=createValidationPlot($('validationPlot'),B=>{
+    stop();p[0]=B;render()
+  });
+  $('lenses').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    stop();lens=Number(b.dataset.lens);render()
+  };
+  $('reveal').onclick=()=>{stop();setStep(step?0:1)};
+  function lesson4(){
+    const B=p[0],m=HarborModel.validate(B,step!==0);
+    Object.assign(m,{lens,bars:step===2,edges:step===3||m.outside});
+    const v=m.validation?.find(d=>d.stock===B);
+    const names=['容量模型','四次插值','一样准'];
+    const note=forecast<0?'':`你猜的是「${names[forecast]}」。`;
+    const heading=['先把四次调查藏起来','让两条曲线做同一份题','每次平均差多少吨？','把曲线延伸到空海'][step];
+    const text=[
+      '紫线穿过了全部五个白点。蓝线沿用上一层算出的增长系数，允许有些偏差。四个问号下各藏着一次新调查，你更看好谁？',
+      note+'四个绿点都没参与建模。这一轮蓝线更准。拖到绿点下方，比较两条线各自偏离了多少。',
+      '每次预测和调查结果相差多少吨？把四个差值的绝对值相加再除以 4，就得到平均绝对误差（MAE）。'+
+        (lens===0?'蓝柱已放大。点「对比」恢复相同刻度。':lens===1?'紫线在哪两次调查中偏得最远？':'点「容量模型」放大蓝柱。'),
+      B===0?'封闭海湾里一条鱼也没有。紫线仍预测净增 10.375 吨。最小的训练鱼量是 20 吨，推到 0 吨已经超出了数据范围。':
+        B===200?'达到假定容量 200 吨，净增长应为零。紫线却预测净增 10.375 吨。右端也没有训练点约束它。':
+        m.outside?'这里已超出 20 至 180 吨的训练范围，叫作外推。沿橙色区域拖到尽头，再拿海湾的边界条件检验。':
+        '四次新调查都在训练范围内。把取样线拖进橙色区域，再看空海和达到容量时各会怎样。'
+    ][step];
+    const quiz=[
+      ['哪条线在四次新调查中平均误差更小？',names,0,''],
+      ['这四个点为什么能检验预测能力？',['没参与建模','恰好有四个','都在中间'],0,'画好两条曲线后才拿出这些记录，可避免用同一批数据出题又评分。'],
+      ['四次插值在五个旧点上误差为 0，为什么验证误差却更大？',['计算有误','点间仍会偏离'],1,'穿过旧点只约束那五个位置。相邻观测之间，曲线仍可能弯得不合适。'],
+      ['在训练范围内验证得好，能保证范围外也准吗？',['能保证','不能保证'],1,'外推还要检验边界和新样本。下一层把容量模型逐年使用，观察 20 年后的两片海。']
+    ][step];
+    const pairs=points=>'['+points.map(d=>`(${d.stock}, ${d.observed})`).join(', ')+']';
+    const code=['from math import prod',`train = ${pairs(m.training)}`,`B = ${B}`,
+      'def u(x): return x * (1 - x / 200)',
+      'r = sum(u(x)*y for x,y in train) / sum(u(x)**2 for x,y in train)',
+      'def bay(x): return r * u(x)','def poly(x):',
+      '    return sum(y * prod((x-z)/(a-z) for z,_ in train if z != a)',
+      '               for a,y in train)','def mae(f, data):',
+      '    return sum(abs(y-f(x)) for x,y in data) / len(data)',
+      'models = (bay, poly)','print([round(f(B), 4) for f in models])',
+      'print([round(mae(f, train), 4) for f in models])'];
+    if(m.validation)code.push(`test = ${pairs(m.validation)}`,'print([round(mae(f, test), 3) for f in models])');
+    if(m.bars)code.push('actual = dict(test)[B]','print([round(abs(actual - f(B)), 4) for f in models])');
+    const key=[];
+    if(lens!==1)key.push(['#65cfff','容量模型']);
+    if(lens!==0)key.push(['#c29aff','四次插值']);
+    if(!m.bars)key.push([ice,'训练点'],[m.validation?mint:'#8faac5',m.validation?'验证点':'未揭晓']);
+    return {m,heading,text,hud:['年初鱼量',B,'吨'],key,rows:[],quiz,code,line:[12,14,17,12][step],
+      formula:m.bars?`${B} 吨时的绝对误差`:`${B} 吨时的净增预测`,
+      value:(m.bars?v.errors:m.predictions).map(n=>fmt(n)+' 吨')}
+  }
+  function validationPanel(d){
+    const m=d.m,v=m.validation?.find(p=>p.stock===m.stock);
+    const c=$('paramSlider0');
+    c.min=m.bars?40:0;c.max=m.bars?160:200;c.step=m.bars?40:5;
+    $('reveal').textContent=step?'重新遮住':'揭开四点';
+    $('limits').textContent=step?lessons[4].limits:'九次调查都是教学模拟数据。我们先固定训练数据、模型和评价方式，另外四个点留到揭晓时再用。';
+    $('check0').parentElement.toggleAttribute('data-masked',!step);
+    for(const b of $('lenses').children)b.setAttribute('aria-pressed',String(+b.dataset.lens===lens));
+    $('substitution').innerHTML=d.value.map((s,i)=>`<span><small>${i?'四次插值':'容量模型'}</small>${s}</span>`).join('');
+    for(let i=0;i<2;i++){
+      $('train'+i).textContent=(m.trainMAE[i]===0?'0':m.trainMAE[i].toFixed(4))+' 吨';
+      $('check'+i).textContent=m.validation?fmt(m.validationMAE[i],3)+' 吨':'待揭晓'
+    }
+    let note='两条线已确定。揭开四点后，才能比较验证误差。';
+    if(m.validation){
+      if(m.bars){
+        const i=m.lens===0?0:1;
+        const terms=m.validation.map(p=>fmt(p.errors[i])).join(' + ');
+        note=i?`紫线 MAE = (${terms}) ÷ 4 = ${fmt(m.validationMAE[i],3)} 吨。`:
+            `蓝线 MAE ≈ (${terms}) ÷ 4 ≈ ${fmt(m.validationMAE[i],3)} 吨。`
+      }else if(m.outside)note='这是外推区域，没有实测点。表中验证误差只来自区间内的四次调查。';
+      else if(v)note=`调查净增 ${v.observed} 吨。蓝线差 ${fmt(v.errors[0])} 吨，紫线差 ${fmt(v.errors[1])} 吨。`;
+      else note='在 40、80、120 或 160 吨处取样，可核对当次调查的真实净增量。'
+    }
+    $('scoreNote').textContent=note;
+    $('hint').textContent=m.bars?'点选一组误差':m.edges?'橙色区域为外推':'左右拖动取样';
+  }
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -123,7 +207,11 @@
     $('growthPlot').hidden=layer!==2;
     $('stage').classList.toggle('fitting',layer===3);
     ['fitPlot','fitTools','derivation','observations'].forEach(id=>$(id).hidden=layer!==3);
-    $('accounts').hidden=layer===3;
+    $('stage').classList.toggle('validating',layer===4);
+    $('calc').classList.toggle('compare',layer===4);
+    ['validationPlot','validationTools','scores','validationMath'].forEach(id=>$(id).hidden=layer!==4);
+    $('accounts').hidden=layer>=3;
+    forecast=lens=-1;validator.reset();
     $('world').tabIndex=layer>=2?-1:0;
     $('world').setAttribute('aria-hidden',String(layer>=2));
     lossView=zoom=squares=false;selected=2;fitPlot.reset();
@@ -132,7 +220,7 @@
     $('sliders').style.setProperty('--cols',l.controls.length);
     $('sliders').innerHTML=l.controls.map(([n,u,min,max,inc=1],j)=>`<label><span><span id="param${j}">${n}</span><output id="val${j}"></output></span><input type="range" min="${min}" max="${max}" step="${inc}" aria-label="${n}" id="paramSlider${j}"></label>`).join('');
     l.controls.forEach((c,j)=>$('paramSlider'+j).oninput=e=>{
-      stop();choice=-1;p[j]=Number(e.target.value);
+      stop();if(layer!==4)choice=-1;p[j]=Number(e.target.value);
       if(!layer)step=Math.max(step,j);
       render()
     });
@@ -142,7 +230,7 @@
     }
     $('motion').hidden=!!layer||!scene;
     $('wire').hidden=layer>=2||!scene;
-    $('camera').hidden=!scene||layer===3;
+    $('camera').hidden=!scene||layer>=3;
     $('split').hidden=layer!==2||!scene;
     $('fallback').hidden=!!scene||layer>=2;
     if(wire)toggleWire();render();window.scrollTo(0,0);
@@ -235,23 +323,25 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
     $('hudlabel').textContent=label;$('hudvalue').innerHTML=`${val}<small>${unit}</small>`;
     $('heading').textContent=d.heading;$('explain').textContent=d.text;$('count').textContent=`0${step+1} / 04`;
-    $('formula').textContent=d.formula;$('substitution').textContent=d.value;
+    $('formula').textContent=d.formula;
+    if(layer!==4)$('substitution').textContent=d.value;
     const mx=layer===2?60:Math.max(1,...d.rows.map(r=>r[1]));
     $('accounts').classList.toggle('predictions',layer===2);
     $('accounts').innerHTML=d.rows.map(([n,v,c])=>`<div class="row" style="--color:${c}"><span>${n}</span><div class="line"><i style="width:${100*v/mx}%"></i></div><b>${fmt(v,layer===2?4:3)} 吨</b></div>`).join('');
     $('legend').innerHTML=d.key.map(([c,s])=>`<span><i style="background:${c}"></i>${s}</span>`).join('');
     $('hint').textContent=layer===2?(separate?'拖圆点取样 · 拖空白处旋转':scene?'拖动虚线取样':'平面图 · 拖动虚线取样'):scene?'拖动旋转 · 滚轮缩放':'';
     if(layer===3)fitPanel(d.m);
+    if(layer===4)validationPanel(d);
     $('param0').textContent=layer===1&&step===3?'平均鱼长':l.controls[0][0];
     $('paramSlider0').setAttribute('aria-label',$('param0').textContent);
     l.controls.forEach(([,u,min,max],j)=>{
-      const el=$('paramSlider'+j);el.value=p[j];el.style.setProperty('--fill',100*(p[j]-min)/(max-min)+'%');$('val'+j).textContent=layer===3?p[j].toFixed(4):p[j]+' '+u;
+      const el=$('paramSlider'+j);el.value=p[j];el.style.setProperty('--fill',100*(p[j]-el.min)/(el.max-el.min)+'%');$('val'+j).textContent=layer===3?p[j].toFixed(4):p[j]+' '+u;
     });
     const [ask,options,correct,why]=d.quiz;
     if($('guess').textContent!==ask){
@@ -260,19 +350,24 @@
     }
     $('reply').className=choice===correct?'good':'';
     $('reply').textContent=choice<0?'':(choice===correct?'答对了。':'再想一步。')+why;
+    if(layer===4&&step===0){
+      $('reply').className='';
+      $('reply').textContent=choice<0?'':'已记下你的判断。揭开四点，看看结果。'
+    }
     function mark(parent,check){
       [...$(parent).children].forEach((btn,j)=>{btn.classList.toggle('active',check(j));btn.setAttribute('aria-pressed',String(check(j)))})
     }
     mark('steps',j=>step===j);mark('choices',j=>choice===j);
-    mark('presets',j=>l.cases[j].slice(2).every((v,k)=>v===p[k])&&(layer!==1||l.cases[j][1]===step));
+    mark('presets',j=>l.cases[j].slice(2).every((v,k)=>v===p[k])&&((layer!==1&&layer!==4)||l.cases[j][1]===step));
     $('back').disabled=step===0&&!layer;
     $('back').textContent=step===0&&layer?'回到第 '+(layer-1)+' 层':'上一步';
     $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
+    if(layer===4&&step===0)$('advance').textContent='揭开四点';
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -281,8 +376,15 @@
   }
   new ResizeObserver(()=>{if(layer===2&&!scene)plot.draw(HarborModel.growth(p[0]),null)}).observe($('growthPlot'));
   new ResizeObserver(()=>{if(layer===3&&!scene)fitPlot.draw(lesson3().m,null)}).observe($('fitPlot'));
+  new ResizeObserver(()=>{if(layer===4&&!scene)validator.draw(lesson4().m,null)}).observe($('validationPlot'));
   function setStep(j){
-    step=j;
+    const prior=step;step=j;
+    if(layer===4){
+      choice=-1;lens=-1;
+      if(!j)forecast=-1;
+      const nearest=Math.max(40,Math.min(160,40*Math.round(p[0]/40)));
+      p[0]=[80,40,prior===1?nearest:40,0][j];
+    }
     if(layer===2){p[0]=lessons[layer].samples[j];choice=-1}
     if(layer===3){
       choice=-1;lossView=j>=2;zoom=j===3;squares=j===1;selected=2;
@@ -318,6 +420,7 @@
     const b=e.target.closest('button');if(!b)return;
     stop();choice=+b.dataset.answer;
     if(layer===2&&step===3)p[0]=[80,120,160][choice];
+    if(layer===4&&step===0)forecast=choice;
     render()
   };
   function toggleWire(){wire=!wire;scene?.wire(wire);$('wire').setAttribute('aria-pressed',String(wire))}

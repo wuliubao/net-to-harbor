@@ -123,3 +123,79 @@ h1,h2,p,pre{margin:0}header{border-bottom:1px solid #203044;background:#08111ec9
  .fitting .hud{inset-inline:10px}
  #fitTools button{padding-inline:8px}
 }
+
+/* Layer 4: shared stock axis, shutter controls and held-out scores. */
+.stage.validating{background:radial-gradient(ellipse at 48% 63%,#163952,#08192a 83%)}
+.validating .hud{inset:14px 20px auto;align-items:center}
+.validating .hud>div:first-child{display:flex;gap:8px;align-items:baseline}
+.validating .hudvalue{font-size:28px}
+.validating #legend,.validating #hint{bottom:9px}
+#validationPlot{position:absolute;inset:0;touch-action:pan-y;cursor:ew-resize;user-select:none}
+#validationPlot svg{width:100%;height:100%;display:block;pointer-events:none;font:13px var(--mono)}
+#probe{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border:3px solid var(--ice);border-radius:50%;box-shadow:0 0 0 4px #edfaff22;cursor:ew-resize;background:#061828aa}
+#probe::before{content:"";position:absolute;inset:-13px}
+#validationTools,#lenses{display:flex;gap:9px}
+#lenses{gap:0}
+#lenses button{border-radius:0;margin-left:-1px}
+#lenses button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+#lenses button:last-child{border-radius:0 8px 8px 0}
+#lenses button[aria-pressed=true]{background:#103e40}
+#lenses [data-lens="0"][aria-pressed=true]{background:#123751;border-color:#539aca;color:#65cfff}
+#lenses [data-lens="1"][aria-pressed=true]{background:#302649;border-color:#8669b8;color:#c29aff}
+#reveal{background:#12483e;color:#83ffd4;border-color:#329c84}
+#reveal:hover{background:#176153}
+#calc.compare{padding:10px 13px 12px}
+.compare #formula{font-size:14px}
+.compare #substitution{display:grid;grid-template-columns:1fr 1fr;gap:10px;line-height:1.35;color:#65cfff}
+.compare #substitution span{display:grid;gap:2px}
+.compare #substitution span+span{border-left:1px solid #284056;padding-left:14px;color:#c29aff}
+.compare small{font:14px/1.5 "Microsoft YaHei",sans-serif}
+#scores table{border-collapse:collapse;width:100%;text-align:right}
+#scores th,#scores td{padding:6px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
+#scores th{font-size:14px;font-weight:400;color:#bccfdf}
+#scores th:first-child{text-align:left}
+#scores td{font:15px var(--mono)}
+#scores tr>:nth-child(2){color:#65cfff}
+#scores tr>:nth-child(3){color:#c29aff}
+#scores [data-masked] td{color:var(--soft)}
+#scores #scoreNote{font-size:14px;line-height:1.65;color:#afc7db;margin-top:10px}
+#validationMath{grid-column:1/-1}
+@media(max-width:1120px){
+ .mast{gap:15px}nav{padding-left:0;gap:16px}
+}
+@media(max-width:980px){
+ .mast{padding-top:10px;gap:8px;flex-wrap:wrap}
+ nav{order:3;width:100%;gap:23px}nav a{padding-bottom:8px}
+ .validating .hud{inset-inline:13px}
+}
+@media(max-width:650px){
+ .stage.validating{height:clamp(408px,97vw,460px)}
+ .validating .hud{inset:12px 14px auto}
+ .validating .hudvalue{font-size:23px}
+ .validating #legend{gap:10px}
+ #validationPlot svg{font-size:12px}
+ #validationTools button{font-size:13px;padding:5px 8px}
+ .mast nav{justify-content:space-between;gap:0}
+}
+@media(max-width:580px){
+ #question{text-wrap:balance}
+ .validating .hud{flex-direction:column;align-items:flex-start;gap:8px}
+ .mast nav a{font-size:0}
+ .mast nav a:before{content:attr(data-compact);font-size:clamp(12px,3.6vw,15px)}
+}
+@media(max-width:400px){
+ #scores th{font-size:13px}
+ #scores td{font-size:14px}
+ .validating #legend{font-size:11px;gap:8px}
+ .compare #substitution{font-size:16px}
+ .compare #substitution span+span{padding-left:9px}
+}
+@media(max-width:350px){
+ #validationPlot svg{font-size:11px}
+ .validating .hud{inset-inline:10px}
+ #validationTools button{font-size:12px;padding-inline:6px}
+ .validating #legend{gap:6px;left:9px;font-size:10.5px}
+ #scores td{font-size:13px}
+ #scores th,#scores td{padding-inline:1px}
+ .mast nav a:before{font-size:11.5px}
+}

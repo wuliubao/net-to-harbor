@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，再用留出数据检验预测。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0">一网鱼</a><a href="#layer1" id="nav1">用尺子称重</a><a href="#layer2" id="nav2">给增长画一条线</a><a href="#layer3" id="nav3">给模型定参数</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -25,12 +25,20 @@
      <svg id="axes" aria-hidden="true"></svg>
      <div id="cursor" role="slider" tabindex="0" aria-label="取样线，年初鱼量（吨）" aria-valuemin="0" aria-valuemax="200"></div>
     </div>
+    <div id="validationPlot" hidden>
+     <svg aria-hidden="true"></svg>
+     <div role="slider" tabindex="0" aria-label="取样位置，年初鱼量（吨）" id="probe"></div>
+    </div>
     <div id="fitPlot" hidden>
      <svg aria-hidden="true"></svg>
      <div id="fitHandle" role="slider" tabindex="0" aria-label="年度增长系数 r" aria-valuemin="0.2" aria-valuemax="0.8"></div>
     </div>
     <div class="hud"><div><span class="hudlabel" id="hudlabel"></span><div class="hudvalue" id="hudvalue"></div></div>
      <div class="tools">
+      <div id="validationTools" hidden>
+       <div role="group" aria-label="选择对比的模型" id="lenses"><button data-lens="-1">对比</button><button data-lens="0">容量模型</button><button data-lens="1">四次插值</button></div>
+       <button id="reveal">揭开四点</button>
+      </div>
       <div id="fitTools" hidden>
        <div class="switch" role="group" aria-label="选择图表"><button id="curveView">拟合曲线</button><button id="lossView">损失曲线</button></div>
        <button id="fitDetail" aria-pressed="false">展开平方</button>
@@ -54,6 +62,16 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="scores" hidden>
+    <table aria-label="训练与验证平均绝对误差，单位为吨">
+     <thead><tr><th>平均绝对误差</th><th>容量模型</th><th>四次插值</th></tr></thead>
+     <tbody>
+      <tr><th>训练 5 点</th><td id="train0"></td><td id="train1"></td></tr>
+      <tr><th>验证 4 点</th><td id="check0"></td><td id="check1"></td></tr>
+     </tbody>
+    </table>
+    <p id="scoreNote"></p>
+   </section>
    <section id="observations" aria-label="五次调查，选一行查看残差" hidden>
     <div class="obsHead"><span>鱼量</span><span>观测</span><span>预测</span><span>残差</span><span>残差²</span></div>
     <div id="obsRows"></div>
@@ -63,6 +81,11 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="validationMath" hidden><summary>四次插值怎样穿过五个点？</summary>
+   <p>把鱼量换算为 t = (B − 100) ÷ 40。五个训练点的横坐标变成 −2、−1、0、1、2，净增量分别是 10、20、26、20、10。数据左右对称，试一条只含偶次幂的曲线 P = 26 + at² + bt⁴。</p>
+   <p>代入 t = 1 和 2，得到 a + b = −6、4a + 16b = −16。解得 a = −20/3、b = 2/3。于是 P = 26 + (2t⁴ − 20t²) ÷ 3。代回五个训练点，每个都恰好吻合。Python 示例用拉格朗日插值算出同一条曲线。</p>
+   <p>容量模型沿用第 3 层的估计值 r = 3340 ÷ 6676。两种模型都只用五个训练点，确定后再比较另外四次调查。计算误差时保留完整精度，最后再对显示值四舍五入。</p>
+  </details>
   <details id="derivation" hidden><summary>为什么谷底就在这里？</summary><div id="proof"></div></details>
   <details><summary>用 Python 复算</summary><pre id="python"></pre><button id="copy">复制代码</button></details>
   <details><summary>这个模型忽略了什么？</summary><p id="limits"></p></details>
@@ -79,6 +102,7 @@
 <script src="harbor/model.js"></script>
 <script src="harbor/growth.js"></script>
 <script src="harbor/fit.js"></script>
+<script src="harbor/validation.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>
