@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -353,5 +353,44 @@ test('第 9 层 · 核对每份冰的割线、整数格和连续解的两个上�
       assert.ok(x>=0&&x<=12&&y>=0&&y<=12);
       for(const [a,b,c] of limits.slice(0,k))assert.ok(a*x+b*y<=c+1e-8)
     }
+  }
+});
+
+test('第 10 层 · 预报价值、费用和租库临界点',()=>{
+  for(const [p,fee,rent,blind,informed,value,net] of [
+    [0,1,-6,0,0,0,-1],[.375,3.75,0,0,3.75,3.75,0],
+    [.5,1,2,2,5,3,2],[.5,3,2,2,5,3,0],[.95,1,9.2,9.2,9.5,.3,-.7],[1,0,10,10,10,0,0]
+  ]){
+    const r=forecast(p,fee);
+    assert.deepEqual([r.rent,r.blind,r.informed,r.value,r.net],[rent,blind,informed,value,net]);
+    close(r.paid,r.informed-fee)
+  }
+});
+
+test('第 10 层 · 枚举整条曲线和所有决策，核对每个可调概率下的打平价格',()=>{
+  const points=[];
+  for(let j=0;j<=200;j++){
+    const p=j/200;
+    const plans=[0,10*p,-6*(1-p),10*p-6*(1-p)];
+    const best=Math.max(...plans),base=Math.max(plans[0],plans[3]);
+    const fee=Math.round((best-base)*100)/100,r=forecast(p,fee);
+    close(r.informed,best);close(r.blind,base);
+    assert.equal(r.net,0);
+    assert.equal(forecast(p,fee+.01).net,-.01);
+    if(fee>0)assert.equal(forecast(p,fee-.01).net,.01);
+    points.push(r.value)
+  }
+  assert.equal(Math.max(...points),3.75);
+  assert.equal(points.indexOf(3.75),75)
+});
+
+test('第 10 层 · 同为八成准确率，误报方向改变信息价值',()=>{
+  for(const [hit,specificity,v] of [[.6,1,1],[.8,.8,1.4],[1,.6,1.8]]){
+    close((hit+specificity)/2,.8);
+    close(forecast(.5,0,hit,specificity).value,v)
+  }
+  for(const p of [0,.2,.375,.5,.95,1]){
+    assert.equal(forecast(p,0,.5,.5).value,0);
+    assert.equal(forecast(p,0,0,0).value,forecast(p,0).value)
   }
 });

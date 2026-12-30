@@ -192,8 +192,20 @@
     return {x,y,ice,limits,used,excess,cuts,lattice,value:possible(x,y)?profit([x,y]):null,
       integer:best(lattice),continuous:best(cuts.at(-1))}
   }
+  // p is the probability of a good year. With an imperfect forecast the
+  // branch weights below are joint probabilities, not posterior odds.
+  function forecast(p,fee,hit=1,specificity=1){
+    const round=v=>+v.toFixed(10);
+    const rent=round(10*p-6*(1-p)),blind=Math.max(0,rent);
+    const goodSignal=round(10*p*hit-6*(1-p)*(1-specificity));
+    const poorSignal=round(10*p*(1-hit)-6*(1-p)*specificity);
+    const informed=round(Math.max(0,goodSignal)+Math.max(0,poorSignal));
+    const value=round(informed-blind);
+    return {p,fee,rent,blind,goodSignal,poorSignal,informed,value,
+      paid:round(informed-fee),net:round(value-fee)}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

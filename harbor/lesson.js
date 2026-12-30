@@ -50,7 +50,12 @@
     intro:'今天到了 12 吨鱼。鲜卖每吨赚 5 个单位，加工每吨赚 4 个。冰和工时有限，怎么分才能赚得最多？',
     steps:['分鱼','划边界','推收益线','整吨交付'],controls:[['鲜卖 x','吨',0,12],['加工 y','吨',0,12],['可用冰 I','份',10,24]],
     cases:[['只卖鲜鱼',0,9,0,18],['混合订单',1,7,4,18],['多一份冰',3,8,3,19]],
-    limits:'每箱代表 1 吨，12 吨是当日可用的上限，鱼可以留存。每吨收益和资源消耗固定，不计留存成本。连续模型允许拆分订单，实际装箱只接受整吨。'}
+    limits:'每箱代表 1 吨，12 吨是当日可用的上限，鱼可以留存。每吨收益和资源消耗固定，不计留存成本。连续模型允许拆分订单，实际装箱只接受整吨。'},
+    {title:'知道天气再决定，最多值多少钱？',label:'第 10 层　/　预报值多少钱',topic:'决策树与信息价值',
+    intro:'租下冷库，丰年多赚 10，歉年多亏 6。不租就记作 0。如果能提前知道天气，你愿意花多少买这条消息？',
+    steps:['先决定','先预报','回推','定价'],controls:[['丰年概率 p','%',0,100,0.5],['预报费','单位',0,5,0.01]],
+    cases:[['消息便宜',3,50,1],['恰好打平',3,50,3],['几乎肯定丰收',3,95,1]],
+    limits:'收益是相对于不租冷库的增量，单位与预报费相同。假设只比较期望收益，预报完全准确，收到预报后仍来得及签约。丰年概率 p 直接给定。预报费无论丰歉、租或不租，都只收一次。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -340,6 +345,10 @@
     stop();choice=-1;Object.assign(p,values);render()
   });
   function lesson9(){return iceLab.lesson(step,p)}
+  const forecastLab=createForecastLab($('forecastPlot'),values=>{
+    stop();choice=-1;Object.assign(p,values);render()
+  });
+  function lesson10(){return forecastLab.lesson(step,p)}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -356,6 +365,10 @@
     $('stage').classList.toggle('twins',layer===5);
     ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
     $('play').hidden=layer===5;
+    $('stage').classList.toggle('forecasting',layer===10);
+    $('stage').classList.remove('pricing');
+    ['forecastPlot','forecastStrip','forecastStats','forecastMath','forecastExtra'].forEach(id=>$(id).hidden=layer!==10);
+    if(layer===10)forecastLab.enter(0,true);
     $('stage').classList.remove('sorting');
     $('sliders').classList.remove('iceOnly');
     $('stage').classList.toggle('allocation',layer===9);
@@ -487,7 +500,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -536,13 +549,14 @@
     if(layer===7)memoryLab.panel(d);
     if(layer===8)flowLab.panel(d);
     if(layer===9)iceLab.panel(d);
+    if(layer===10)forecastLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -557,9 +571,11 @@
   new ResizeObserver(()=>{if(layer===7&&!scene)memoryLab.draw(lesson7().m,null)}).observe($('memoryPlot'));
   new ResizeObserver(()=>{if(layer===8&&!scene)flowLab.draw(lesson8().m,null)}).observe($('flowPlot'));
   new ResizeObserver(()=>{if(layer===9&&!scene)iceLab.draw(lesson9().m,null)}).observe($('icePlot'));
+  new ResizeObserver(()=>{if(layer===10&&!scene)forecastLab.draw(lesson10().m,null)}).observe($('forecastPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
     if(layer===9){choice=-1;iceLab.enter(step,p)}
+    if(layer===10){choice=-1;forecastLab.enter(step)}
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===7){choice=-1;memoryLab.enter(step)}
     if(layer===8){choice=-1;flowLab.enter(step,preset,p[0])}

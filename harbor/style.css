@@ -584,3 +584,78 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  .stage.allocation.sorting{height:clamp(345px,103vw,418px);min-height:345px}
  .lab:has(.allocation) .steps button{font-size:13px;padding:7px 0}
 }
+
+/* Layer 10: square decision nodes, circular chance nodes, movable price. */
+.stage.forecasting{container-type:inline-size;min-height:415px;background:radial-gradient(ellipse at 45% 49%,#163952,#09192b 78%)}
+.forecasting .canvas{pointer-events:none}
+.forecasting .hud{inset:13px 20px auto}
+.forecasting .hud>div:first-child{display:flex;gap:10px;align-items:baseline}
+.forecasting .hudvalue{font-size:28px;color:var(--expect)}
+.forecasting #hint,.forecasting #legend{bottom:9px}
+#forecastPlot,#forecastPlot svg{position:absolute;inset:0;user-select:none}
+#forecastPlot svg{pointer-events:none;width:100%;height:100%;z-index:-1;font:15px var(--mono)}
+#forecastPlot text{paint-order:stroke;stroke:#0a1c2c;stroke-width:5px;stroke-linejoin:round}
+#forecastPlot .tagged{font-size:16px;font-weight:bold}
+#forecastPlot .total{font:bold 20px var(--mono)}
+#forecastBranches button,#forecastPoint,#forecastPrice{position:absolute;transform:translate(-50%,-50%);transition:none}
+#forecastBranches button{opacity:1;padding:6px 13px;font:600 15px var(--mono);border-color:var(--ink);color:var(--ink);background:#102a42}
+#forecastBranches button[aria-pressed=true]{background:#0f403e}
+#forecastBranches button:enabled:hover{box-shadow:0 0 0 3px #d6f8ff40}
+#forecastPlot.pricing{touch-action:none;cursor:crosshair}
+#forecastPoint,#forecastPrice{padding:0;box-shadow:0 0 0 4px #ffffff25}
+#forecastPoint{cursor:ew-resize;width:17px;height:17px;border:3px solid #fff;background:#10534b;border-radius:50%}
+#forecastPrice{cursor:ns-resize;width:21px;height:14px;border:2px solid #ffe1bd;background:#d88945;border-radius:5px}
+#forecastStrip{padding:11px 20px;background:#0c1e30;border-top:1px solid var(--line)}
+#forecastStrip>div{display:flex;align-items:center;gap:10px}
+#forecastStrip button{padding:4px 12px;height:35px;flex:1}
+#forecastStrip .primary:disabled{background:#253c4f;color:var(--soft)}
+#forecastStrip span,#forecastVerdict{font-size:14px;flex:1;color:var(--soft)}
+#forecastBars .line{position:relative}
+#forecastBars .line:before{content:'';position:absolute;left:37.5%;height:15px;width:1px;top:-5px;background:#a0b4c6}
+#forecastNote{font-size:14px;color:#c0d9ec;margin-top:8px}
+#signalOptions{display:flex;flex-wrap:wrap;margin:12px 0 0;gap:6px}
+#signalOptions button{padding:4px 9px;font-size:14px}
+#forecastExtra #signalValue{color:var(--mint)}
+.lab:has(.forecasting:not(.pricing)) #sliders{grid-template-columns:1fr}
+.lab:has(.forecasting:not(.pricing)) #sliders label:nth-child(2){display:none}
+@media(min-width:1381px) and (max-width:1499px){
+ .mast nav{gap:11px}
+}
+@media(max-width:1190px) and (min-width:1001px){
+ .mast nav{gap:8px}
+ .mast nav a:before{font-size:13px}
+ .mast .brand{font-size:16px}
+ .mast{gap:12px}
+}
+@media(max-width:1070px){
+ .mast{flex-wrap:wrap;padding-top:9px;gap:8px}
+ .mast nav{order:3;width:100%;gap:0;justify-content:space-between}
+ .mast nav a{padding-bottom:8px}
+}
+@media(max-width:540px){
+ .mast nav a:nth-child(11):before{content:'预报'}
+ .mast nav a{padding-inline:0}
+ .mast nav a:before{font-size:clamp(11px,3.2vw,14px)}
+ #forecastStrip{padding:10px 8px}
+ #forecastStrip>div{gap:5px}
+ #forecastStrip button{font-size:13px;padding:4px 5px;flex:auto}
+ #forecastBlind span{display:none}
+ #forecastRoll button{font-size:12px;padding:4px 3px}
+ #forecastVerdict{flex:auto}
+ .lab:has(.forecasting) #presets button{padding-inline:4px;font-size:12px}
+}
+@container (max-width:620px){
+ .forecasting .hud{inset:12px 12px auto}
+ .forecasting .hud>div:first-child{gap:5px}
+ .forecasting .hudvalue{font-size:22px}
+ .forecasting #hint{display:none}
+ .forecasting #legend{left:12px;font-size:12px}
+ #forecastPlot svg{font-size:13px}
+ #forecastPlot .tagged{font-size:14px}
+ #forecastBranches button{font-size:13px;padding:6px}
+}
+@container (max-width:390px){
+ .forecasting .hudlabel{font-size:12px;letter-spacing:0}
+ #forecastPlot svg,#forecastPlot .tagged{font-size:12px}
+ #forecastBranches button{font-size:12px;padding:6px 4px}
+}
