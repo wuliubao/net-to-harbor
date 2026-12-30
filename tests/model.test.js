@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay, fishRates, chase } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -480,5 +480,57 @@ test('第 12 层 · 逐点复核每年 1 至 365 步的全部网格，不累计�
       worst=Math.max(worst,Math.abs(last-exact))
     }
     close(maxError,worst);close(Math.abs(peak.error),worst)
+  }
+});
+
+test('第 13 层 · 先算同一时刻的两种速度，再沿各自的方向走',()=>{
+  const [dx,dy]=fishRates(40,20);
+  close(dx,0);close(dy,4);
+  for(const x of [15,30,55])close(fishRates(x,20)[0],0);
+  for(const y of [8,20,36])close(fishRates(30,y)[1],0);
+  const r=chase(40,32);
+  close(r.coarse[1].x,40+.2*(-19.2));close(r.coarse[1].y,32+.2*6.4);
+  for(const args of [[14,20],[56,20],[40,7],[40,37],[30.1,20],[30,NaN]])
+    assert.throws(()=>chase(...args),RangeError)
+});
+
+test('第 13 层 · 对齐讲义终值和峰的先后，平衡点没有孤立的峰',()=>{
+  for(const [x,y,X,Y,i,j] of [[40,20,31.9265,25.5647,0,81],[40,32,20.5721,31.2929,326,396]]){
+    const r=chase(x,y);
+    assert.equal(+r.points[800].x.toFixed(4),X);
+    assert.equal(+r.points[800].y.toFixed(4),Y);
+    assert.equal(r.xPeak.i,i);assert.equal(r.yPeak.i,j)
+  }
+  const rest=chase(30,20);
+  assert.ok(rest.equilibrium);assert.equal(rest.xPeak,null);assert.equal(rest.yPeak,null);
+  for(const path of [rest.points,rest.coarse,rest.fine])
+    for(const p of path)assert.deepEqual([p.x,p.y,p.dx,p.dy],[30,20,0,0])
+});
+
+test('第 13 层 · 全部 1189 组初值的轨迹、对齐时钟与守恒量',()=>{
+  const H=({x,y})=>.02*x-.6*Math.log(x)+.04*y-.8*Math.log(y);
+  for(let x=15;x<=55;x++)for(let y=8;y<=36;y++){
+    const {points,coarse,fine,xPeak,yPeak,equilibrium}=chase(x,y);
+    const h0=H(points[0]);
+    assert.equal(points.length,801);assert.equal(fine.length,801);assert.equal(coarse.length,101);
+    for(const p of points){
+      assert.ok(p.x>0&&p.x<80&&p.y>0&&p.y<50);
+      assert.ok(Math.abs(H(p)-h0)<1e-8)
+    }
+    for(const path of [coarse,fine]){
+      const stride=path===coarse?8:1;
+      for(const p of path){
+        assert.ok(p.x>0&&p.y>0);
+        assert.equal(p.t,points[stride*p.i].t)
+      }
+    }
+    if(equilibrium)continue;
+    assert.ok(xPeak.t<yPeak.t);
+    for(const [p,key] of [[xPeak,'x'],[yPeak,'y']]){
+      if(p.i)assert.ok(points[p.i-1][key]<=p[key]);
+      assert.ok(p[key]>points[p.i+1][key])
+    }
+    const drift=path=>Math.abs(H(path.at(-1))-h0);
+    assert.ok(drift(coarse)>drift(fine)&&drift(fine)>drift(points))
   }
 });

@@ -233,8 +233,46 @@
     const end=points.at(-1),peak=points[worst];
     return {n,h,points,peak,end,maxError:Math.abs(peak.error)}
   }
+  // Two interacting populations. Both rates use the same state.
+  function fishRates(x,y){
+    return [x*(.8-.04*y),y*(.02*x-.6)]
+  }
+  function chase(x0,y0){
+    if(!Number.isInteger(x0)||x0<15||x0>55||!Number.isInteger(y0)||y0<8||y0>36)
+      throw new RangeError('Expected integer indices x = 15..55, y = 8..36');
+    const atRest=x0===30&&y0===20;
+    function path(steps,rk){
+      const h=1/steps,points=[];
+      let x=x0,y=y0;
+      for(let i=0;i<=20*steps;i++){
+        const [dx,dy]=fishRates(x,y);
+        points.push({i,t:i/steps,x,y,dx,dy});
+        if(i===20*steps)break;
+        if(!rk){x+=h*dx;y+=h*dy;continue}
+        const [u,v]=fishRates(x+h*dx/2,y+h*dy/2);
+        const [a,b]=fishRates(x+h*u/2,y+h*v/2);
+        const [c,d]=fishRates(x+h*a,y+h*b);
+        x+=h*(dx+2*u+2*a+c)/6;
+        y+=h*(dy+2*v+2*b+d)/6
+      }
+      return points
+    }
+    const points=path(40,true),coarse=path(5,false),fine=path(40,false);
+    // Match the first prey crest to the following predator crest on the
+    // 0.025-year grid. Include a stationary maximum at the initial instant.
+    function crest(key,start){
+      for(let i=start;i<points.length-1;i++){
+        const p=points[i];
+        if((i?p[key]>=points[i-1][key]:p['d'+key]===0)&&p[key]>points[i+1][key])return p
+      }
+      return null
+    }
+    const xPeak=atRest?null:crest('x',0);
+    const yPeak=xPeak?crest('y',xPeak.i+1):null;
+    return {x0,y0,points,coarse,fine,xPeak,yPeak,equilibrium:atRest}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay,fishRates,chase};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

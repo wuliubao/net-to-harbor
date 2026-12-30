@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈与连续增长。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长与捕食者相图。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a><a href="#layer13" id="nav13" data-compact="追鱼群">追着鱼群的鱼</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,11 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="chasePlot" hidden>
+     <svg id="chaseChart" aria-hidden="true"></svg>
+     <div id="chaseTime"></div>
+     <button id="chaseOrigin" aria-label="拖动相图起点，方向键改变初值" hidden></button>
+    </div>
     <div id="eulerPlot" hidden>
      <svg id="eulerGrid" aria-hidden="true"></svg>
      <svg id="eulerLines" aria-hidden="true"></svg>
@@ -109,6 +114,18 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="chaseStrip" hidden>
+    <div id="chaseTransport">
+     <button id="chaseRun" class="primary">播放</button>
+     <button id="chaseStart">起点</button>
+     <input id="chaseClock" type="range" min="0" max="800" value="0" aria-label="查看时刻">
+     <button id="chaseEnd">第 20 年</button>
+    </div>
+    <div id="chasePeaks"><button id="chaseXPeak">小鱼峰</button><button id="chaseYPeak">捕食者峰</button></div>
+    <div id="chasePhase"><button id="chaseNext">再走一年</button><button id="chaseTrace">只看走过的路</button></div>
+    <div id="chaseLines"><button id="chaseDX">小鱼零增长</button><button id="chaseDY">捕食者零增长</button><button id="chaseRest">移到交点</button></div>
+    <div id="chaseMethods"><button id="chaseCoarse">欧拉 · 0.2 年</button><button id="chaseFine">欧拉 · 0.025 年</button></div>
    </div>
    <div id="eulerStrip" hidden>
     <div id="eulerFirst">
@@ -225,6 +242,10 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="chaseStats" hidden>
+    <div id="chaseList"></div>
+    <p id="chaseNote"></p>
+   </section>
    <section id="eulerStats" aria-live="polite" hidden>
     <div id="eulerList"></div>
     <p id="eulerNote"></p>
@@ -274,6 +295,18 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="chaseMath" hidden>
+   <summary>两种鱼怎样改变彼此的增长速度？</summary>
+   <p>设小鱼指数为 x，捕食者指数为 y。若没有捕食者，小鱼每年的自然增长率是 0.8。两群鱼相遇的机会与 xy 成正比，每年的损失项为 0.04xy。两项合起来，dx/dt = x(0.8 − 0.04y)。</p>
+   <p>捕食者从相遇中获益，同时会自然减少，dy/dt = y(0.02x − 0.6)。两个指数分别描述各自的种群，损失和获益的系数可以不同。</p>
+   <p>当两种鱼都存在，小鱼在 y = 20 时瞬时不增不减，捕食者在 x = 30 时瞬时不增不减。从 (40, 20) 出发，两个速度为 (0, 4)。随后 y 超过 20，小鱼开始减少。只要 x 还大于 30，捕食者就仍在增加。</p>
+  </details>
+  <details id="chaseCheck" hidden>
+   <summary>相图向外绕，怎么检查是不是计算造成的？</summary>
+   <p>先固定方程和起点，用第 12 层的欧拉法走 0.2 年一步，再把步长缩到 0.025 年。四阶龙格库塔法（RK4）在每步内取四次速度并加权，图中用它作数值参照。两条轨迹的距离只表示两种算法的差异。</p>
+   <p>还能用方程本身核对。在正象限令 H = 0.02x − 0.6 ln x + 0.04y − 0.8 ln y。求导得到 dH/dt = (0.02x − 0.6)(0.8 − 0.04y) + (0.04y − 0.8)(0.02x − 0.6) = 0。</p>
+   <p>因此连续解沿同一条等值线运动。正平衡点以外的正初值给出闭轨，不会逐圈扩大或缩向平衡点。运行下方 Python 代码，比较两种方法算出的 H 变化量。</p>
+  </details>
   <details id="eulerMath" hidden>
    <summary>从每年增长 16 吨到欧拉法，中间差了哪一步？</summary>
    <p>在这条连续模型里，存量为 B 吨时的瞬时变化率是 dB/dt = 0.5B(1 − B/200)，单位是吨/年。代入 40，得到 16 吨/年。把一年等分为 n 段，每段长 h = 1/n 年。第一段只增加 16h 吨，月初算到下个月初就增加 16/12 吨。</p>
@@ -368,6 +401,7 @@
 <script src="harbor/forecast.js"></script>
 <script src="harbor/fleets.js"></script>
 <script src="harbor/euler.js"></script>
+<script src="harbor/chase.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>
