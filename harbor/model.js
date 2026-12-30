@@ -204,8 +204,20 @@
     return {p,fee,rent,blind,goodSignal,poorSignal,informed,value,
       paid:round(informed-fee),net:round(value-fee)}
   }
+  // Row = our fleet, column = the other fleet. The fee applies only to a
+  // fleet that races. Switching one coordinate keeps the other action fixed.
+  function fleetGame(fee){
+    const pay=[[4,4],[0,6-fee],[6-fee,0],[2-fee,2-fee]];
+    const cells=pay.map(([ours,theirs],index)=>{
+      const row=Math.floor(index/2),col=index%2;
+      const gain=[pay[2*(1-row)+col][0]-ours,pay[2*row+1-col][1]-theirs];
+      const best=gain.map(v=>v<=0);
+      return {index,row,col,ours,theirs,total:ours+theirs,gain,best,equilibrium:best[0]&&best[1]}
+    });
+    return {fee,cells,equilibria:cells.filter(c=>c.equilibrium).map(c=>c.index)}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

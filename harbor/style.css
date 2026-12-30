@@ -652,3 +652,89 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  #forecastPlot svg,#forecastPlot .tagged{font-size:12px}
  #forecastBranches button{font-size:12px;padding:6px 4px}
 }
+
+/* Layer 11. The overlay and the orthographic scene share the grid bounds. */
+.stage.fleets{container-type:inline-size;height:clamp(448px,37vw,530px);background:radial-gradient(ellipse at 54% 46%,#153a51,#091a2d 80%)}
+.fleets .canvas{pointer-events:none}
+.fleets .hud{inset:12px 20px auto}
+.fleets .hud>div:first-child{display:flex;gap:10px;align-items:baseline}
+.fleets .hudvalue{font-size:26px;color:var(--mint)}
+.fleets #legend,.fleets #hint{bottom:10px}
+#fleetPlot{position:absolute;inset:0;user-select:none}
+#fleetSelection{position:absolute;top:15px;right:21px;color:#d5e9f6;font-size:15px}
+#fleetMatrix{position:absolute;inset:52px 20px 43px;display:grid;grid-template-columns:clamp(60px,10%,92px) 1fr 1fr;grid-template-rows:34px 1fr 1fr;gap:10px}
+#fleetMatrix button{padding:0;line-height:1.48}
+#fleetAxes{font-size:12px;text-align:center;color:#a1bbce;line-height:1.35}
+#fleetMatrix :is([data-row],[data-col]){font-weight:600;color:var(--fleet);background:#0c2133;border-color:#325069}
+#fleetMatrix [data-row]{--fleet:var(--blue)}
+#fleetMatrix [data-col]{--fleet:var(--orange)}
+#fleetMatrix :is([data-row],[data-col]):is([aria-pressed=true],:hover){border-color:var(--fleet);background:color-mix(in srgb,var(--fleet) 12%,#0b2331)}
+#fleetMatrix [data-cell]{display:block;position:relative;min-width:0;isolation:isolate;border-radius:13px;border:1px solid #34526b;background:#0c294016;transition:background .15s,border-color .15s;box-shadow:inset 0 -30px 35px -30px #030d17}
+#fleetMatrix [data-cell]:hover{background:#7dc2f416;border-color:#b1cee1}
+#fleetMatrix [data-cell].compare{border-color:#759ab2;background:#75b8df0d}
+#fleetMatrix [data-cell].muted{background:#08172888}
+#fleetMatrix [data-cell].nash{background:#39f1ae0b;border-color:#4bd7ad;box-shadow:inset 0 0 26px #3dffc01f}
+#fleetMatrix [data-cell][aria-pressed=true]{outline:2px solid #dcf6ff;outline-offset:-2px;background:#90e7ff0a}
+#fleetMatrix [data-cell][aria-pressed=true]::after{content:'';position:absolute;top:8px;right:8px;width:8px;height:8px;background:#e8f8ff;border-radius:50%;box-shadow:0 0 8px #8fe8ff}
+#fleetMatrix [data-cell]:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.fleetTag{position:absolute;top:6px;left:8px;font-size:13px;font-weight:700;line-height:20px;color:#062e28;background:var(--mint);border-radius:5px;padding:0 7px}
+.fleetTag:empty{display:none}
+.fleetPay{position:absolute;bottom:7px;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+.fleetPay b{color:var(--blue);font:700 22px/30px var(--mono);min-width:46px;padding:0 7px;border:2px solid transparent;border-radius:999px;letter-spacing:-.04em}
+.fleetPay b+b{color:var(--orange)}
+.fleetPay b.secondary{opacity:.55}
+.fleetPay b.ring{border-color:currentColor;background:#082035;box-shadow:0 0 12px #8fd8ff21}
+#fleetPlot [data-cell] svg{position:absolute;inset:12% 4% auto;width:92%;height:56%;display:none}
+#fleetPlot.flatFleet [data-cell] svg{display:block}
+#fleetStrip{background:#0d2031;border-top:1px solid var(--line);padding:10px 20px}
+#fleetStrip>div{display:flex;gap:9px}
+#fleetStrip button{flex:1;padding:5px;min-height:35px}
+#fleetMine{color:var(--blue)}
+#fleetOther{color:var(--orange)}
+#fleetChanges>div{display:grid;grid-template-columns:1fr 1.2fr .65fr;align-items:center;padding:5px 0;color:var(--fleet);font-size:15px}
+#fleetChanges b{font:600 17px var(--mono);text-align:center}
+#fleetChanges small{text-align:right;font-size:15px}
+#fleetStats #fleetNote{font-size:14px;margin-top:8px;color:#c2dbea}
+@media(min-width:1071px){
+ .mast nav{gap:clamp(8px,calc(4vw - 36px),18px)}
+ .mast nav a{font-size:0}
+ .mast nav a:before{content:attr(data-compact);font-size:clamp(13px,1.1vw,15px)}
+}
+@media(max-width:1140px) and (min-width:1071px){
+ .mast nav{gap:7px}
+ .mast nav a:before{font-size:12px}
+}
+@media(max-width:720px) and (min-width:651px){
+ .mast nav a:before{font-size:12px}
+}
+@media(max-width:650px){
+ .mast nav a:nth-child(12):before{content:'船队'}
+ .mast nav a:before{font-size:clamp(11px,3.2vw,14px)}
+}
+@media(max-width:540px){
+ .stage.fleets{height:clamp(363px,95vw,436px)}
+ #fleetStrip{padding:10px 8px}
+ #fleetStrip>div{gap:6px}
+ #fleetStrip button{font-size:13px;padding:4px}
+ .lab:has(.fleets) #presets button{padding-inline:5px;font-size:12px}
+}
+@container (max-width:580px){
+ .fleets .hud{inset:13px 12px auto}
+ .fleets .hud>div:first-child{gap:6px}
+ .fleets .hudlabel{letter-spacing:0;font-size:13px}
+ .fleets .hudvalue{font-size:21px}
+ .fleets .hudvalue small{font-size:13px}
+ .fleets #hint{display:none}
+ .fleets #legend{left:12px;font-size:12px}
+ #fleetSelection{font-size:13px;right:12px}
+ #fleetMatrix{inset:50px 10px 40px;gap:7px;grid-template-columns:50px 1fr 1fr}
+ .fleetPay b{font-size:18px;line-height:26px;min-width:37px;padding:0 4px}
+ .fleetTag{top:5px;left:5px;font-size:12px;line-height:18px;padding-inline:5px}
+}
+@container (max-width:390px){
+ #fleetMatrix{inset-inline:8px;grid-template-columns:40px 1fr 1fr;gap:6px}
+ #fleetMatrix :is([data-row],[data-col]){font-size:13px}
+ #fleetSelection{font-size:12px}
+ #fleetAxes{font-size:11px}
+ .fleetPay b{font-size:16px;min-width:33px;padding-inline:3px}
+}

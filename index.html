@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配与预报价值。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值与船队博弈。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,17 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="fleetPlot" hidden>
+     <span id="fleetSelection"></span>
+     <div id="fleetMatrix" role="group" aria-label="两支船队的收益矩阵。行代表我方，列代表对方。用方向键移动。">
+      <span id="fleetAxes" aria-hidden="true">对方 →<br>我方 ↓</span>
+      <button data-col="0">对方克制</button><button data-col="1">对方抢捕</button>
+      <button data-row="0">我方<br>克制</button>
+      <button data-cell="0"></button><button data-cell="1"></button>
+      <button data-row="1">我方<br>抢捕</button>
+      <button data-cell="2"></button><button data-cell="3"></button>
+     </div>
+    </div>
     <div id="forecastPlot" hidden>
      <svg aria-hidden="true"></svg>
      <div id="forecastBranches" role="group" aria-label="决策树分支"></div>
@@ -92,6 +103,14 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="fleetStrip" hidden>
+    <div id="fleetActions">
+     <button id="fleetMine">只改我方</button><button id="fleetOther">只改对方</button><button id="fleetMove"></button>
+    </div>
+    <div id="fleetScan">
+     <button id="fleetPrev">上一次</button><button id="fleetNext" class="primary"></button><button id="fleetAll">全部标出</button>
+    </div>
    </div>
    <div id="forecastStrip" hidden>
     <div id="forecastBlind">
@@ -189,6 +208,10 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="fleetStats" aria-live="polite" hidden>
+    <div id="fleetChanges"></div>
+    <p id="fleetNote"></p>
+   </section>
    <section id="forecastStats" hidden>
     <div id="forecastBars"></div>
     <p id="forecastNote" aria-live="polite"></p>
@@ -230,6 +253,16 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="fleetMath" hidden>
+   <summary>为什么费用恰好是 2 时，四格都是纳什均衡？</summary>
+   <p>先固定对方。对方克制时，我方从克制换成抢捕，收益从 4 变成 6 − f，差额为 2 − f。对方抢捕时，我方从 0 变成 2 − f，差额仍为 2 − f。两支船队处境对称，换到对方的视角，结论相同。</p>
+   <p>当 f 小于 2，抢捕严格占优，只有双方抢捕是均衡。当 f 大于 2，克制严格占优，只有双方克制是均衡。恰好等于 2 时，单独改选不会改变自己的收益。两个动作都是最佳回应，四格都是纯策略纳什均衡。</p>
+  </details>
+  <details id="fleetJoint" hidden>
+   <summary>两家都想多赚一点，为什么还会停在低收益的格子？</summary>
+   <p>先点「自由抢捕」。都抢时各得 2。只让一家改成克制，这家会从 2 降到 0，所以它没有理由单独改变选择。再点左上格，两家一起克制就都能拿到 4。可从这里出发，任何一家单独抢捕又能拿到 6。</p>
+   <p>纳什均衡只检查单方面的改变。这个例子里，一方多赚的钱和另一方少赚的钱未必相等，两家的收益总和也会变化。这里的合计只算两家船队的净收益，没有计算费用去向或生态影响。</p>
+  </details>
   <details id="forecastMath" hidden>
    <summary>丰年概率到 37.5% 时，为什么预报最值钱？</summary>
    <p>不看天气就签约，期望收益为 10p − 6(1 − p) = 16p − 6。不租收益为 0。在 p = 6/16 = 37.5% 时，两个选择打平。提前知道天气，就能在丰年租、歉年不租，付费前期望收益为 10p。</p>
@@ -301,6 +334,7 @@
 <script src="harbor/flow.js"></script>
 <script src="harbor/ice.js"></script>
 <script src="harbor/forecast.js"></script>
+<script src="harbor/fleets.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>

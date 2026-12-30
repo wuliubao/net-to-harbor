@@ -55,7 +55,12 @@
     intro:'租下冷库，丰年多赚 10，歉年多亏 6。不租就记作 0。如果能提前知道天气，你愿意花多少买这条消息？',
     steps:['先决定','先预报','回推','定价'],controls:[['丰年概率 p','%',0,100,0.5],['预报费','单位',0,5,0.01]],
     cases:[['消息便宜',3,50,1],['恰好打平',3,50,3],['几乎肯定丰收',3,95,1]],
-    limits:'收益是相对于不租冷库的增量，单位与预报费相同。假设只比较期望收益，预报完全准确，收到预报后仍来得及签约。丰年概率 p 直接给定。预报费无论丰歉、租或不租，都只收一次。'}
+    limits:'收益是相对于不租冷库的增量，单位与预报费相同。假设只比较期望收益，预报完全准确，收到预报后仍来得及签约。丰年概率 p 直接给定。预报费无论丰歉、租或不租，都只收一次。'},
+    {title:'大家都想多捕一点，结果会更好吗？',label:'第 11 层　/　两支船队',topic:'收益矩阵与最佳回应',
+    intro:'两支船队同时决定出几艘船。单船出海代表克制，加派一艘代表抢捕。蓝色是我方，橙色是对方。你会怎么选？',
+    steps:['读收益','比回应','找均衡','调费用'],controls:[['抢捕费用 f','单位',0,4,0.5]],
+    cases:[['自由抢捕',3,0],['刚好抵消',3,2],['鼓励克制',3,3]],
+    limits:'两家各选一次，同时行动。船只数量用来表示两种选择。每个抢捕者各付一次费用 f，克制者不付。数值是独立的教学设定，没有从前面的鱼量模型估计。每次改选都用来对照同一局的另一种可能。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -349,6 +354,8 @@
     stop();choice=-1;Object.assign(p,values);render()
   });
   function lesson10(){return forecastLab.lesson(step,p)}
+  const fleetLab=createFleetLab($('fleetPlot'),()=>{stop();choice=-1;render()});
+  function lesson11(){return fleetLab.lesson(step,p[0])}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -369,6 +376,9 @@
     $('stage').classList.remove('pricing');
     ['forecastPlot','forecastStrip','forecastStats','forecastMath','forecastExtra'].forEach(id=>$(id).hidden=layer!==10);
     if(layer===10)forecastLab.enter(0,true);
+    $('stage').classList.toggle('fleets',layer===11);
+    ['fleetPlot','fleetStrip','fleetStats','fleetMath','fleetJoint'].forEach(id=>$(id).hidden=layer!==11);
+    if(layer===11)fleetLab.enter(0,true);
     $('stage').classList.remove('sorting');
     $('sliders').classList.remove('iceOnly');
     $('stage').classList.toggle('allocation',layer===9);
@@ -500,7 +510,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -550,13 +560,14 @@
     if(layer===8)flowLab.panel(d);
     if(layer===9)iceLab.panel(d);
     if(layer===10)forecastLab.panel(d);
+    if(layer===11)fleetLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -572,10 +583,12 @@
   new ResizeObserver(()=>{if(layer===8&&!scene)flowLab.draw(lesson8().m,null)}).observe($('flowPlot'));
   new ResizeObserver(()=>{if(layer===9&&!scene)iceLab.draw(lesson9().m,null)}).observe($('icePlot'));
   new ResizeObserver(()=>{if(layer===10&&!scene)forecastLab.draw(lesson10().m,null)}).observe($('forecastPlot'));
+  new ResizeObserver(()=>{if(layer===11&&!scene)fleetLab.draw(lesson11().m,null)}).observe($('fleetPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
     if(layer===9){choice=-1;iceLab.enter(step,p)}
     if(layer===10){choice=-1;forecastLab.enter(step)}
+    if(layer===11){choice=-1;fleetLab.enter(step,preset)}
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===7){choice=-1;memoryLab.enter(step)}
     if(layer===8){choice=-1;flowLab.enter(step,preset,p[0])}
@@ -607,6 +620,7 @@
     $('play').setAttribute('aria-label',$('play').title)
   }
   function forward(){
+    if(layer===11&&step===1&&fleetLab.advance()){choice=-1;render();return}
     if(layer===7&&step===1&&memoryLab.reveal()){choice=-1;render();return}
     setStep(step+1)
   }
@@ -626,6 +640,7 @@
     if(layer===8){setStep(step||s,true);return}
     if(layer===7){render();return}
     if(layer===6){setStep(s,true);return}
+    if(layer===11){setStep(s,true);return}
     if(layer===5){prediction=-1;probe=80-p[0];render();return}
     if(layer===3){render();return}
     setStep(s);scene?.home()

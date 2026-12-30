@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -392,5 +392,50 @@ test('第 10 层 · 同为八成准确率，误报方向改变信息价值',()=>
   for(const p of [0,.2,.375,.5,.95,1]){
     assert.equal(forecast(p,0,.5,.5).value,0);
     assert.equal(forecast(p,0,0,0).value,forecast(p,0).value)
+  }
+});
+
+test('第 11 层 · 各自扣费，收益顺序和三个预设与讲义一致',()=>{
+  for(const [fee,both,ids] of [[0,2,[3]],[2,0,[0,1,2,3]],[3,-1,[0]]]){
+    const {cells,equilibria}=fleetGame(fee);
+    assert.deepEqual(cells.map(c=>[c.ours,c.theirs]),[[4,4],[0,6-fee],[6-fee,0],[both,both]]);
+    assert.deepEqual(equilibria,ids)
+  }
+});
+
+test('第 11 层 · 逐列和逐行独立找最大值，平局保留双方的所有最佳回应',()=>{
+  for(let tick=0;tick<=8;tick++){
+    const f=tick/2,{cells,equilibria}=fleetGame(f);
+    const overlaps=[];
+    for(const c of cells){
+      const column=cells.filter(a=>a.col===c.col),row=cells.filter(a=>a.row===c.row);
+      const best=[c.ours===Math.max(...column.map(a=>a.ours)),c.theirs===Math.max(...row.map(a=>a.theirs))];
+      assert.deepEqual(c.best,best);
+      assert.equal(c.total,c.ours+c.theirs);
+      assert.deepEqual(c.gain.map(v=>v||0),[c.row?f-2:2-f,c.col?f-2:2-f].map(v=>v||0));
+      if(best.every(Boolean))overlaps.push(c.index)
+    }
+    assert.deepEqual(equilibria,overlaps);
+    assert.deepEqual(equilibria,f===2?[0,1,2,3]:f<2?[3]:[0]);
+    assert.equal(Math.max(...cells.map(c=>c.total)),8)
+  }
+});
+
+test('第 11 层 · 从任一格只走严格增益的一步，至多两次就无人愿意单独改选',()=>{
+  for(let fee=0;fee<=4;fee+=.5){
+    const {cells}=fleetGame(fee);
+    for(const start of cells){
+      for(const first of [0,1]){
+        let c=start;
+        for(const side of [first,1-first]){
+          if(c.gain[side]<=0)continue;
+          const next=cells[c.index^(side?1:2)];
+          assert.equal(side?next.row:next.col,side?c.row:c.col);
+          assert.ok(side?next.theirs>c.theirs:next.ours>c.ours);
+          c=next
+        }
+        assert.ok(c.equilibrium)
+      }
+    }
   }
 });
