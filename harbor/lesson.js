@@ -60,7 +60,12 @@
     intro:'两支船队同时决定出几艘船。单船出海代表克制，加派一艘代表抢捕。蓝色是我方，橙色是对方。你会怎么选？',
     steps:['读收益','比回应','找均衡','调费用'],controls:[['抢捕费用 f','单位',0,4,0.5]],
     cases:[['自由抢捕',3,0],['刚好抵消',3,2],['鼓励克制',3,3]],
-    limits:'两家各选一次，同时行动。船只数量用来表示两种选择。每个抢捕者各付一次费用 f，克制者不付。数值是独立的教学设定，没有从前面的鱼量模型估计。每次改选都用来对照同一局的另一种可能。'}
+    limits:'两家各选一次，同时行动。船只数量用来表示两种选择。每个抢捕者各付一次费用 f，克制者不付。数值是独立的教学设定，没有从前面的鱼量模型估计。每次改选都用来对照同一局的另一种可能。'},
+    {title:'每年算一次和每天算一次，差在哪里？',label:'第 12 层　/　把一年切开',topic:'变化率与欧拉近似',
+    intro:'海湾休渔，起初有 40 吨鱼。此刻的增长速度是每年 16 吨。把这个速度一直用到年底，会比方程的精确解多算还是少算？',
+    steps:['走一步','接折线','量误差','切更细'],controls:[['每年计算次数 n','次',1,365]],
+    cases:[['按年',0,1],['按月',0,12],['每年 52 步',0,52],['按天',0,365]],
+    limits:'封闭海湾休渔 8 年，不计迁徙和随机扰动。初始存量 40 吨，容量 200 吨，连续增长系数单独设为每年 0.5。按月和按天分别等分一年为 12 和 365 段。解析解是这条方程的参照，鱼和船只作示意。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -356,6 +361,10 @@
   function lesson10(){return forecastLab.lesson(step,p)}
   const fleetLab=createFleetLab($('fleetPlot'),()=>{stop();choice=-1;render()});
   function lesson11(){return fleetLab.lesson(step,p[0])}
+  const eulerLab=createEulerLab($('eulerPlot'),n=>{
+    stop();choice=-1;if(n!==undefined)p[0]=n;render()
+  });
+  function lesson12(){return eulerLab.lesson(step,p[0])}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -379,6 +388,9 @@
     $('stage').classList.toggle('fleets',layer===11);
     ['fleetPlot','fleetStrip','fleetStats','fleetMath','fleetJoint'].forEach(id=>$(id).hidden=layer!==11);
     if(layer===11)fleetLab.enter(0,true);
+    $('stage').classList.toggle('slicing',layer===12);
+    ['eulerPlot','eulerStrip','eulerStats','eulerMath','eulerCheck'].forEach(id=>$(id).hidden=layer!==12);
+    if(layer===12)eulerLab.enter(0,true);
     $('stage').classList.remove('sorting');
     $('sliders').classList.remove('iceOnly');
     $('stage').classList.toggle('allocation',layer===9);
@@ -510,7 +522,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11,lesson12][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -561,13 +573,14 @@
     if(layer===9)iceLab.panel(d);
     if(layer===10)forecastLab.panel(d);
     if(layer===11)fleetLab.panel(d);
+    if(layer===12)eulerLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:layer===12?eulerLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -584,11 +597,13 @@
   new ResizeObserver(()=>{if(layer===9&&!scene)iceLab.draw(lesson9().m,null)}).observe($('icePlot'));
   new ResizeObserver(()=>{if(layer===10&&!scene)forecastLab.draw(lesson10().m,null)}).observe($('forecastPlot'));
   new ResizeObserver(()=>{if(layer===11&&!scene)fleetLab.draw(lesson11().m,null)}).observe($('fleetPlot'));
+  new ResizeObserver(()=>{if(layer===12&&!scene)eulerLab.draw(lesson12().m,null)}).observe($('eulerPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
     if(layer===9){choice=-1;iceLab.enter(step,p)}
     if(layer===10){choice=-1;forecastLab.enter(step)}
     if(layer===11){choice=-1;fleetLab.enter(step,preset)}
+    if(layer===12){choice=-1;eulerLab.enter(step)}
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===7){choice=-1;memoryLab.enter(step)}
     if(layer===8){choice=-1;flowLab.enter(step,preset,p[0])}
@@ -638,7 +653,7 @@
     stop();const [,s,...values]=lessons[layer].cases[+b.dataset.case];
     p=values;choice=-1;
     if(layer===8){setStep(step||s,true);return}
-    if(layer===7){render();return}
+    if(layer===7||layer===12){render();return}
     if(layer===6){setStep(s,true);return}
     if(layer===11){setStep(s,true);return}
     if(layer===5){prediction=-1;probe=80-p[0];render();return}

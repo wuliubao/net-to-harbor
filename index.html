@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值与船队博弈。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈与连续增长。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,12 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="eulerPlot" hidden>
+     <svg id="eulerGrid" aria-hidden="true"></svg>
+     <svg id="eulerLines" aria-hidden="true"></svg>
+     <button id="eulerCursor" role="slider" aria-label="时间分割线"></button>
+     <div id="eulerRanks" role="group" aria-label="比较不同步长，点选一行切换计算次数" hidden></div>
+    </div>
     <div id="fleetPlot" hidden>
      <span id="fleetSelection"></span>
      <div id="fleetMatrix" role="group" aria-label="两支船队的收益矩阵。行代表我方，列代表对方。用方向键移动。">
@@ -103,6 +109,17 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="eulerStrip" hidden>
+    <div id="eulerFirst">
+     <button id="eulerFiner">步长减半</button><button id="eulerAnnual">一步一年</button><button id="eulerReveal">叠加解析解</button>
+    </div>
+    <div id="eulerWalk">
+     <button id="eulerPrev">往回一步</button><button id="eulerNext">向前一步</button><button id="eulerJump" class="primary">再走一年</button><button id="eulerEnd">第 8 年</button>
+    </div>
+    <div id="eulerMetric">
+     <button id="eulerWorst">最大绝对误差</button><button id="eulerLast">第 8 年绝对误差</button>
+    </div>
    </div>
    <div id="fleetStrip" hidden>
     <div id="fleetActions">
@@ -208,6 +225,10 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="eulerStats" aria-live="polite" hidden>
+    <div id="eulerList"></div>
+    <p id="eulerNote"></p>
+   </section>
    <section id="fleetStats" aria-live="polite" hidden>
     <div id="fleetChanges"></div>
     <p id="fleetNote"></p>
@@ -253,6 +274,17 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="eulerMath" hidden>
+   <summary>从每年增长 16 吨到欧拉法，中间差了哪一步？</summary>
+   <p>在这条连续模型里，存量为 B 吨时的瞬时变化率是 dB/dt = 0.5B(1 − B/200)，单位是吨/年。代入 40，得到 16 吨/年。把一年等分为 n 段，每段长 h = 1/n 年。第一段只增加 16h 吨，月初算到下个月初就增加 16/12 吨。</p>
+   <p>每走完一段，用刚算出的存量重新算速度。这样得到显式欧拉法，Bₖ₊₁ = Bₖ + h × 0.5Bₖ(1 − Bₖ/200)。每一小段用直线代替弯曲的增长轨迹，前一步的误差也会影响下一步。</p>
+   <p>这里的连续增长系数 0.5 是单独给出的参数。令 h = 1，写法与前面按年计算的增长式相同。要把其他离散模型改成连续模型，还需要另行解释参数和时间单位。</p>
+  </details>
+  <details id="eulerCheck" hidden>
+   <summary>为什么只看第 8 年，会漏掉最大的偏差？</summary>
+   <p>以 40 吨起步，这条方程的解析解是 B(t) = 200 / (1 + 4e<sup>−0.5t</sup>)。在每一个网格时刻 tₖ = k/n，分别算出欧拉值和解析值，相减后取绝对值，再找出其中的最大值。</p>
+   <p>按年走时，第 3 年少算约 5.94 吨，第 8 年却多算约 3.27 吨。误差会变号，终点不一定偏得最远。即使把步长缩得很小，若真实海湾有鱼群迁出，这个模型仍然没有迁徙项。</p>
+  </details>
   <details id="fleetMath" hidden>
    <summary>为什么费用恰好是 2 时，四格都是纳什均衡？</summary>
    <p>先固定对方。对方克制时，我方从克制换成抢捕，收益从 4 变成 6 − f，差额为 2 − f。对方抢捕时，我方从 0 变成 2 − f，差额仍为 2 − f。两支船队处境对称，换到对方的视角，结论相同。</p>
@@ -335,6 +367,7 @@
 <script src="harbor/ice.js"></script>
 <script src="harbor/forecast.js"></script>
 <script src="harbor/fleets.js"></script>
+<script src="harbor/euler.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>

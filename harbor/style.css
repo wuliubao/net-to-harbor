@@ -738,3 +738,70 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  #fleetAxes{font-size:11px}
  .fleetPay b{font-size:16px;min-width:33px;padding-inline:3px}
 }
+
+/* Layer 12: plot the time grid and share its bounds with the water mesh. */
+.stage.slicing{container-type:inline-size;height:clamp(436px,36vw,510px);background:radial-gradient(ellipse at 46% 46%,#12344c,#09192b 80%)}
+.slicing .canvas{pointer-events:none}
+.slicing .hud{inset:12px 20px auto}
+.slicing .hud>div:first-child{display:flex;gap:9px;align-items:baseline}
+.slicing .hudvalue{font-size:26px;color:var(--mint)}
+.slicing #legend,.slicing #hint{bottom:9px}
+#eulerPlot,#eulerPlot svg{position:absolute;inset:0;user-select:none}
+#eulerPlot:not(.comparing){cursor:crosshair;touch-action:pan-y}
+#eulerPlot svg{width:100%;height:100%;pointer-events:none;font:14px var(--mono)}
+#eulerGrid{z-index:-1}
+#eulerLines text{stroke:#0a1e30;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+#eulerLines .strong{font-size:15px;font-weight:bold}
+#eulerCursor{position:absolute;padding:0;border:2px solid #dbf6ff;background:#102b41;width:25px;height:22px;border-radius:7px;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none;transition:none;box-shadow:0 0 0 4px #bcf1ff21}
+#eulerCursor:before{content:"↔";font:700 17px/1 sans-serif;color:white}
+#eulerStrip{background:#0d2031;border-top:1px solid var(--line);padding:10px 20px}
+#eulerStrip>div{display:flex;gap:9px}
+#eulerStrip button{flex:1;min-height:35px;padding:5px}
+#eulerStrip button.primary:disabled{background:#234f53;color:#b8ebdb;opacity:1}
+#eulerList>div{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:5px 0;color:#c2dbea;font-size:15px}
+#eulerList b{font:600 16px var(--mono);text-align:right}
+#eulerStats #eulerNote{font-size:14px;color:#c2dbea;margin-top:8px}
+#eulerRanks{position:absolute;inset:94px 18px 85px;display:flex;flex-direction:column;gap:10px}
+#eulerRanks button{display:grid;grid-template-columns:72px 1fr 84px;gap:12px;flex:1;min-height:0;align-items:center;text-align:left;padding:3px 14px;background:#0d253b;font-size:15px;color:var(--ice);--tone:var(--orange)}
+#eulerRanks button:hover{border-color:var(--ice)}
+#eulerRanks button[aria-pressed=true]{background:#11343d;border-color:var(--mint);--tone:var(--mint);color:var(--mint)}
+#eulerRanks b{text-align:right;font:600 18px var(--mono);color:var(--tone)}
+.eTrack{height:11px;border-radius:3px;background:#243e54;display:block}
+.eTrack i{display:block;background:var(--tone);height:100%;border-radius:3px}
+@media(min-width:1071px){
+ .mast{gap:13px}
+ .mast nav{gap:clamp(6px,calc(4vw - 39px),15px)}
+ .mast nav a:before{font-size:clamp(12px,1.04vw,15px)}
+}
+@media(max-width:765px) and (min-width:651px){
+ .mast nav a:before{font-size:12px}
+}
+@media(max-width:650px){
+ .mast nav a:nth-child(13):before{content:'步长'}
+ .mast nav a:before{font-size:clamp(10px,3.15vw,14px)}
+}
+@media(max-width:540px){
+ .stage.slicing{height:410px}
+ #eulerStrip{padding:10px 8px}
+ #eulerStrip>div{gap:5px}
+ #eulerStrip button{font-size:12px;padding:4px 2px}
+ .lab:has(.slicing) #presets{flex:1;justify-content:space-between;gap:4px}
+ .lab:has(.slicing) #presets button{padding:5px 4px;font-size:12px;flex:auto}
+}
+@container (max-width:565px){
+ .slicing .hud{inset:13px 12px auto}
+ .slicing .hud>div:first-child{gap:5px}
+ .slicing .hudlabel{font-size:13px;letter-spacing:0}
+ .slicing .hudvalue{font-size:20px}
+ .slicing .hudvalue small{font-size:12px;margin-left:3px}
+ .slicing #legend{left:12px;font-size:12px}
+ .slicing #hint{display:none}
+ #eulerPlot svg,#eulerLines .strong{font-size:12px}
+ #eulerRanks{inset:86px 10px 80px;gap:7px}
+ #eulerRanks button{grid-template-columns:53px 1fr 56px;padding:3px 7px;gap:6px;font-size:13px}
+ #eulerRanks b{font-size:14px}
+}
+@container (max-width:360px){
+ .slicing .hudvalue{font-size:18px}
+ .slicing .hudlabel{font-size:12px}
+}

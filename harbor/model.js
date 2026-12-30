@@ -216,8 +216,25 @@
     });
     return {fee,cells,equilibria:cells.filter(c=>c.equilibrium).map(c=>c.index)}
   }
+  // A closed bay with no harvest. Time is in years and rates in tonnes/year.
+  const stockAt=t=>200/(1+4*Math.exp(-.5*t));
+  function eulerBay(n){
+    if(!Number.isInteger(n)||n<1||n>365)throw new RangeError('Expected 1 to 365 steps per year');
+    const h=1/n,points=[];
+    let b=40,worst=0;
+    for(let i=0;i<=8*n;i++){
+      // Index the clock directly so even the daily grid ends at exactly 8.
+      const t=i/n,exact=stockAt(t),rate=.5*capacityTerm(b);
+      const error=b-exact;
+      points.push({i,t,b,rate,exact,error});
+      if(Math.abs(error)>Math.abs(points[worst].error))worst=i;
+      b+=h*rate
+    }
+    const end=points.at(-1),peak=points[worst];
+    return {n,h,points,peak,end,maxError:Math.abs(peak.error)}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

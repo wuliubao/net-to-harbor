@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -437,5 +437,48 @@ test('第 11 层 · 从任一格只走严格增益的一步，至多两次就无
         assert.ok(c.equilibrium)
       }
     }
+  }
+});
+
+test('第 12 层 · 用起点变化率走一步，按同一时刻的解析解核对',()=>{
+  const year=eulerBay(1),month=eulerBay(12);
+  assert.equal(stockAt(0),40);
+  assert.equal(year.points[0].rate,16);
+  assert.equal(year.points[1].b,56);
+  close(year.points[1].exact,58.37502654811566);
+  close(month.points[1].b,40+16/12);
+  close(month.points[12].b,58.15640804776071);
+  assert.ok(year.points[1].error<0 && year.end.error>0);
+  assert.equal(year.peak.t,3);
+  assert.ok(year.maxError>Math.abs(year.end.error))
+});
+
+test('第 12 层 · 讲义三种步长和每日更新的八年终值、最大误差与时刻',()=>{
+  for(const [n,end,max,i] of [[1,189.6226,5.94,3],[12,186.5939,.4677,34],
+    [52,186.4042,.1074,144],[365,186.3557,.0153,1012]]){
+    const a=eulerBay(n);
+    assert.equal(+a.end.b.toFixed(4),end);
+    assert.equal(+a.maxError.toFixed(4),max);
+    assert.equal(a.peak.i,i);
+    close(a.end.exact,186.34769187171432)
+  }
+});
+
+test('第 12 层 · 逐点复核每年 1 至 365 步的全部网格，不累计时钟舍入误差',()=>{
+  for(const invalid of [0,-1,1.5,366,NaN,Infinity])assert.throws(()=>eulerBay(invalid),RangeError);
+  for(let n=1;n<=365;n++){
+    const {points,peak,maxError,end}=eulerBay(n);
+    assert.equal(points.length,8*n+1);
+    assert.equal(end.t,8);
+    let worst=0,last=40;
+    for(const [i,p] of points.entries()){
+      const exact=200*Math.exp(i/(2*n))/(Math.exp(i/(2*n))+4);
+      if(i)last+=.5*last*(1-last/200)/n;
+      assert.equal(p.t,i/n);
+      close(p.b,last);close(p.exact,exact);close(p.error,last-exact);
+      assert.ok(p.b>=40&&p.b<200&&p.rate>0);
+      worst=Math.max(worst,Math.abs(last-exact))
+    }
+    close(maxError,worst);close(Math.abs(peak.error),worst)
   }
 });
