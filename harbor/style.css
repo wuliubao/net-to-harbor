@@ -338,13 +338,6 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  .mast nav a{font-size:0}
  .mast nav a:before{content:attr(data-compact);font-size:clamp(11px,3vw,15px)}
 }
-@media(max-width:510px){
- .mast nav a:before{font-size:clamp(11px,3vw,14px)}
- .mast nav a:nth-child(2):before{content:'称重'}
- .mast nav a:nth-child(3):before{content:'增长'}
- .mast nav a:nth-child(5):before{content:'验证'}
- .mast nav a:nth-child(6):before{content:'双湾'}
-}
 @media(max-width:650px){
  .stage.risk{height:clamp(368px,94vw,430px)}
  #riskStrip{padding:10px 12px}
@@ -413,14 +406,6 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  .mast{flex-wrap:wrap;padding-top:9px;gap:8px}
 }
 @media(max-width:540px){
- .mast nav a:before{font-size:clamp(11px,3.2vw,14px)}
- .mast nav a:nth-child(2):before{content:'称重'}
- .mast nav a:nth-child(3):before{content:'增长'}
- .mast nav a:nth-child(4):before{content:'拟合'}
- .mast nav a:nth-child(5):before{content:'验证'}
- .mast nav a:nth-child(6):before{content:'双湾'}
- .mast nav a:nth-child(7):before{content:'千次'}
- .mast nav a:nth-child(8):before{content:'天气'}
  #memoryStrip{padding:10px}
  #memoryStrip>div{gap:6px}
  #memoryStrip button{font-size:13px;padding:4px 7px}
@@ -482,9 +467,6 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  .mast nav a{padding-bottom:8px}
 }
 @media(max-width:540px){
- .mast nav a:before{font-size:clamp(11px,3.1vw,14px)}
- .mast nav a:nth-child(1):before{content:'渔获'}
- .mast nav a:nth-child(9):before{content:'到岸'}
  #flowStrip{padding:10px}
  #flowStrip>div{gap:5px}
  #flowStrip button{padding:4px 6px;font-size:13px}
@@ -549,7 +531,6 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  .mast nav a:before{font-size:13px}
 }
 @media(max-width:540px){
- .mast nav a:nth-child(10):before{content:'分冰'}
  #iceStrip{padding:10px}
  #iceStrip>div{gap:5px;font-size:13px}
  #iceStrip button{padding:4px 7px;font-size:13px;flex:auto}
@@ -632,10 +613,22 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  .mast nav{order:3;width:100%;gap:0;justify-content:space-between}
  .mast nav a{padding-bottom:8px}
 }
-@media(max-width:540px){
+@media(max-width:650px){
+ .mast nav a:nth-child(1):before{content:'渔获'}
+ .mast nav a:nth-child(2):before{content:'称重'}
+ .mast nav a:nth-child(3):before{content:'增长'}
+ .mast nav a:nth-child(4):before{content:'拟合'}
+ .mast nav a:nth-child(5):before{content:'验证'}
+ .mast nav a:nth-child(6):before{content:'双湾'}
+ .mast nav a:nth-child(7):before{content:'千次'}
+ .mast nav a:nth-child(8):before{content:'天气'}
+ .mast nav a:nth-child(9):before{content:'到岸'}
+ .mast nav a:nth-child(10):before{content:'分冰'}
  .mast nav a:nth-child(11):before{content:'预报'}
  .mast nav a{padding-inline:0}
  .mast nav a:before{font-size:clamp(11px,3.2vw,14px)}
+}
+@media(max-width:540px){
  #forecastStrip{padding:10px 8px}
  #forecastStrip>div{gap:5px}
  #forecastStrip button{font-size:13px;padding:4px 5px;flex:auto}
