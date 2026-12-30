@@ -398,8 +398,46 @@
     render()
   },()=>setStep(0));
   function lesson15(){return hearingLab.lesson(step,...p)}
+  const atlas=createAtlas(lessons);
+  let lessonReady=false,onMap=false;
+  function ensureScene(){
+    if(!scene)try{scene=harborScene($('world'))}catch(e){console.warn('3D',e);fallback()}
+  }
+  function enterMap(id){
+    if(onMap){atlas.show(id);return}
+    stop();onMap=true;
+    if(wire)toggleWire();
+    $('course').hidden=$('atlasLink').hidden=true;
+    $('atlas').hidden=$('atlasBack').hidden=false;
+    $('atlasBack').href='#layer'+layer;
+    $('atlasBack').textContent=lessonReady?'返回第 '+layer+' 层':'从第一网开始';
+    $('atlasSea').insertBefore($('world'),$('atlasPorts'));
+    $('world').tabIndex=-1;$('world').setAttribute('aria-hidden','true');
+    atlas.show(id);
+    ensureScene();
+    if(scene)try{scene.update({layer:'map',plot:atlas})}catch(e){console.warn(e);fallback()}
+    if(!scene){$('world').replaceChildren();atlas.draw(null,null)}
+    window.scrollTo(0,0)
+  }
   function init(){
-    stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
+    const method=HarborAtlas.parse(location.hash);
+    if(method!==null){enterMap(method);return}
+    const dest=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));
+    $('atlasLink').href='#map/'+dest;
+    if(onMap){
+      onMap=false;atlas.close();
+      $('atlas').hidden=$('atlasBack').hidden=true;
+      $('course').hidden=$('atlasLink').hidden=false;
+      $('stage').prepend($('world'));
+      // Returning to the same experiment keeps its controls and answer.
+      if(lessonReady&&dest===layer){
+        document.title=lessons[layer].label+' · 从一网鱼到一座渔港';
+        $('world').tabIndex=layer>=2?-1:0;
+        $('world').setAttribute('aria-hidden',String(layer>=2));
+        render();window.scrollTo(0,0);return
+      }
+    }
+    stop();layer=dest;lessonReady=true;step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
     ['intro','label','topic','limits'].forEach(k=>$(k).textContent=l[k]);$('question').textContent=l.title;
     document.title=l.label+' · 从一网鱼到一座渔港';
@@ -468,9 +506,7 @@
       render()
     });
     $('presets').innerHTML=l.cases.map(([name],j)=>`<button data-case="${j}">${name}</button>`).join('');
-    if(!scene){
-      try{scene=harborScene($('world'))}catch(e){console.warn('3D',e);fallback()}
-    }
+    ensureScene();
     $('motion').hidden=!!layer||!scene;
     $('wire').hidden=layer>=2||!scene;
     $('camera').hidden=!scene||layer>=3;
@@ -566,6 +602,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
+    if(onMap)return;
     const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11,lesson12,lesson13,lesson14,lesson15][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';

@@ -1,6 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const atlas = require('../harbor/atlas.js');
 const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, hearingStudy, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay, fishRates, chase, steadyPlan, quotaTrial } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
@@ -662,5 +663,48 @@ test('第 15 层 · 首年丰歉各半，保持与交替使用相同的抽样位
   }
   for(const args of [[-1,80,.5],[24,201,.5],[24,80,1.1],[24,80,.5,.1]]){
     assert.throws(()=>hearingStudy(...args),RangeError)
+  }
+});
+test('全景地图 · 六类证据覆盖全部 16 层，每层都有独立目标、反例和补采建议',()=>{
+  const {groups,entries}=atlas;
+  assert.equal(groups.length,6);
+  assert.equal(entries.length,16);
+  assert.deepEqual(groups.flatMap(([,ids])=>ids).sort((a,b)=>a-b),entries.map(e=>e.id));
+  groups.forEach(([,ids],i)=>{
+    assert.equal(new Set(ids.map(id=>entries[id].goal)).size,ids.length);
+    for(const id of ids){
+      const m=entries[id];
+      assert.equal(m.group,i);
+      for(const key of ['method','goal','rule','reason','example','collect'])assert.ok(m[key]?.trim(),key+' '+id);
+      assert.ok(entries[m.next]&&m.next!==id)
+    }
+  })
+});
+test('全景地图 · 收藏链接按编号还原，课程链接仍交给原来的路由',()=>{
+  assert.equal(atlas.parse('#map'),3);
+  for(const {id} of atlas.entries){
+    assert.equal(atlas.parse('#map/'+id),id);
+    assert.equal(atlas.parse('#layer'+id),null)
+  }
+  assert.equal(atlas.parse('#map/16'),3);
+  for(const hash of ['','#map/2x','#map/-1','#map/1/2'])assert.equal(atlas.parse(hash),null)
+});
+test('全景地图 · 六道迁移题各有三个不同方法，正确答案覆盖六类证据',()=>{
+  const answers=new Set();
+  for(const [question,answer,x,y,explain] of atlas.practice){
+    assert.equal(new Set([answer,x,y]).size,3);
+    assert.ok(question&&explain&&atlas.entries[x]&&atlas.entries[y]);
+    answers.add(atlas.entries[answer].group)
+  }
+  assert.equal(answers.size,atlas.groups.length)
+});
+test('全景地图 · 反例读数与原实验一致',()=>{
+  const value=fishPlan(7,4,18).value;
+  assert.equal(value,51);
+  assert.ok(atlas.entries[9].example.includes(String(value)));
+  for(const p of [.5,.8]){
+    const r=hearingStudy(24,80,p);
+    const diff=Math.abs(r.proposed.final.meanCatch-r.fixed.final.meanCatch);
+    assert.ok(atlas.entries[15].example.includes(diff.toFixed(3)))
   }
 });

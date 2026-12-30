@@ -1031,3 +1031,158 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  #hearingChart{font-size:12px}
  #hearingMark{font-size:13px;width:56px}
 }
+
+/* Method atlas, shared with the offline edition. */
+.harborLinks{display:flex;align-items:center;gap:8px}
+#atlasLink,#atlasBack{color:var(--mint);border-color:#307070;background:#113137}
+#atlasLink:hover,#atlasBack:hover{background:#174548}
+.hearingActions a{margin-left:auto}
+body:has(#atlas:not([hidden])) .mast nav{display:none}
+body:has(#atlas:not([hidden])) .mast{padding-block:10px;gap:8px}
+.atlasHeading{display:flex;align-items:center;gap:24px;padding:16px 0 18px}
+.atlasHeading h1{margin:0;letter-spacing:.025em}
+.atlasHeading p{color:#b8d0e3;font-size:15px}
+#findPorts{display:none}
+#tryMap{margin-left:auto;background:#13283e;color:#d9edff;border-color:#375775}
+#tryMap span{font-size:17px;color:var(--mint)}
+#atlasFilters{padding:11px 20px;background:#0e1d2d;border:1px solid #293d51;border-radius:14px}
+.atlasFilter,.atlasFilter>div,.atlasFilter h2{display:flex;align-items:center;gap:10px}
+.atlasFilter+.atlasFilter{border-top:1px solid #233749;margin-top:9px;padding-top:9px}
+.atlasFilter h2{font-size:15px;font-weight:500;color:#bdd3e5;min-width:123px;margin:0}
+.atlasFilter b{font:600 13px var(--mono);letter-spacing:.035em;color:var(--mint)}
+.atlasFilter button{font-size:15px;min-height:36px;padding:4px clamp(9px,1.45vw,24px);color:#ccdeec;border-color:#2e475f;background:#13283a}
+.atlasFilter button:hover,#tryMap:hover{border-color:#6aa6c4}
+.atlasFilter button[aria-pressed=true]{background:#153f40;border-color:#3fa893;color:#83ffdb}
+.atlasFilter svg,.atlasPoint svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#goals{flex-wrap:wrap;gap:7px}
+#goals button{background:none;border:1px solid transparent;padding-inline:14px;min-height:33px}
+#goals button:hover{color:var(--mint)}
+#goals button[aria-pressed=true]{color:#102a34;background:var(--mint);font-weight:600}
+.atlasLayout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(350px,1fr);align-items:stretch;gap:17px;margin-top:16px}
+.atlasBoard,#atlasGuide,#atlasPractice{min-width:0;border:1px solid #2c455a;border-radius:17px;background:linear-gradient(145deg,#122639,#0c1a29);overflow:hidden}
+.atlasBoard{display:flex;flex-direction:column;background:#0b2031}
+#atlasSea{flex:1;min-height:clamp(491px,38vw,588px);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,#124560,#0c314b 60%,#0b243a)}
+#atlasSea:before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,#78c9e50e 1px,transparent 1px),linear-gradient(#78c9e50e 1px,transparent 1px);background-size:42px 42px}
+#atlasSea .canvas{pointer-events:none}
+#atlasCoast,#atlasPorts{position:absolute;inset:0;width:100%;height:100%}
+.atlasPort,.atlasPort[aria-pressed=true]{width:84px;height:65px;position:absolute;transform:translate(-50%,-21px);flex-direction:column;justify-content:flex-start;gap:5px;border:none;background:transparent;padding:4px 0;color:#e2f3ff;line-height:1.35;transition:none}
+.atlasPort span{font-weight:550;letter-spacing:.015em;text-shadow:0 1px 4px #051d32,0 0 4px #051d32}
+.atlasPort b{display:grid;place-content:center;width:34px;height:34px;border-radius:50%;border:1.6px solid #82b7d2;color:#d1ebff;background:#102c43;box-shadow:0 0 0 3px #0d273d9c;transition:transform .14s;font:600 15px var(--mono)}
+.atlasPort.related b{color:var(--mint);border-color:var(--mint);background:#113d46}
+.atlasPort:hover b,.atlasPort:focus-visible b{transform:translateY(-3px);border-color:white}
+.atlasPort[aria-pressed=true] b{color:#062633;border-color:#b8ffe8;background:#60efc6;box-shadow:0 0 0 4px #61f9c13d,0 0 26px #39e7b77d}
+.atlasPort[aria-pressed=true] span{color:#7affd8}
+.atlasKey{display:flex;gap:24px;align-items:center;justify-content:center;color:#bfd5e7;font-size:13px;padding:10px;border-top:1px solid #30536b}
+.atlasKey span{display:flex;align-items:center;gap:8px}
+.atlasKey span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint)}
+.atlasKey span:nth-child(2):before{background:none;border:1px solid var(--mint)}
+.atlasKey span:last-child:before{background:none;border-radius:0;width:20px;height:0;border-top:2px dashed #8bb7d3}
+#atlasGuide{padding:21px 23px 14px;display:flex;flex-direction:column;scroll-margin-top:12px}
+.atlasMeta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mint)}
+#atlasLesson{color:#aec9db}
+#atlasMethod{font-size:clamp(22px,1.8vw,26px);letter-spacing:.02em;line-height:1.36;margin:11px 0 6px;outline:none}
+#atlasGuide p,#practiceReason{font-size:15px;line-height:1.72;color:#c5d8e8}
+#atlasGuide #atlasQuestion{color:#e9f5ff;font-weight:600;margin-bottom:6px}
+#atlasRule{color:#8af6d8;border-left:2px solid #41b89c;background:#0b1b2b;border-radius:0 7px 7px 0;font:600 14px/1.65 var(--mono);padding:9px 12px;margin-top:13px}
+.atlasPoint{border-top:1px solid #284053;padding:12px 0 0;margin-top:13px}
+.atlasPoint h3{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--orange);margin:0 0 5px}
+.atlasPoint+.atlasPoint h3{color:var(--blue)}
+.atlasPoint+.atlasPoint{margin-bottom:22px}
+#atlasGo{display:flex;align-items:center;justify-content:center;min-height:43px;border-radius:9px;font-size:15px;margin-top:auto}
+#atlasNext{padding:9px 0 0;color:#bbd6eb;background:none;border:none}
+#atlasNext:hover{color:var(--mint)}
+#atlasPractice{width:min(520px,93%);padding:24px;color:var(--ice);max-height:90vh;overflow:auto;box-shadow:0 24px 70px #030a16aa}
+#atlasPractice::backdrop{background:#020b19c9;backdrop-filter:blur(4px)}
+#atlasPractice h2{font-size:20px;line-height:1.6;margin:14px 0}
+#endPractice{font:22px/1 sans-serif;width:32px;height:32px;color:var(--soft);padding:0}
+#practiceOptions{display:grid;gap:8px}
+#practiceOptions button{justify-content:flex-start;font-size:16px;white-space:normal}
+#practiceOptions .miss{border-color:#b7794d;background:#402d22;color:#ffbe7d}
+#practiceReason:not(:empty){margin-top:14px}
+.practiceActions{display:flex;justify-content:space-between;margin-top:20px}
+#practiceNext{margin-left:auto}
+@media(min-width:1071px){
+ .mast nav a:nth-child(2):before{content:'称重'}
+ .mast nav a:nth-child(8):before{content:'天气'}
+ .mast nav a:nth-child(9):before{content:'到岸'}
+ .mast nav a:nth-child(10):before{content:'分冰'}
+ .mast nav a:nth-child(11):before{content:'预报'}
+ .mast nav a:nth-child(12):before{content:'船队'}
+}
+@media(min-width:1071px) and (max-width:1370px){
+ .mast nav a:nth-child(3):before{content:'增长'}
+ .mast nav a:nth-child(4):before{content:'拟合'}
+ .mast nav a:nth-child(5):before{content:'验证'}
+ .mast nav a:nth-child(6):before{content:'双湾'}
+ .mast nav a:nth-child(13):before{content:'步长'}
+ .mast nav a:nth-child(14):before{content:'相图'}
+ .mast nav a:nth-child(15):before{content:'留鱼'}
+ .mast nav a:nth-child(16):before{content:'听证'}
+}
+@media(max-width:1180px){
+ #atlasGuide{padding:16px 17px 12px}
+ #atlasGuide p{font-size:14px}
+ #atlasFilters{padding-inline:13px}
+ .atlasFilter h2{min-width:100px}
+ .atlasFilter button{font-size:14px;padding-inline:10px}
+ .atlasFilter>div{gap:7px}
+ .atlasHeading{gap:17px}
+ .atlasHeading p{font-size:14px}
+ .atlasLayout{grid-template-columns:minmax(0,1fr) 330px;gap:13px}
+}
+@media(max-width:1000px){
+ .atlasFilter button{padding-inline:7px}
+ .atlasHeading h1{font-size:23px}
+}
+@media(max-width:900px){
+ .atlasLayout{grid-template-columns:minmax(0,1fr)}
+ #findPorts{display:inline-flex;background:none;border:none;color:var(--mint);padding:0 2px}
+ #atlasGuide{grid-row:1}
+ .atlasHeading{flex-wrap:wrap;gap:6px}
+ .atlasHeading p{width:100%;order:3}
+ #evidence{display:grid;grid-template-columns:repeat(3,1fr);flex:1}
+ #goals button{padding-inline:9px}
+ .atlasFilter{align-items:baseline}
+ #atlasSea{min-height:520px}
+}
+@media(max-width:650px){
+ #atlasFilters{padding:10px 11px}
+ .atlasFilter{display:block}
+ .atlasFilter h2{font-size:13px;margin-bottom:6px}
+ .atlasFilter button{font-size:13px;min-height:33px}
+ .atlasLayout{margin-top:12px}
+ #goals{gap:4px}
+ #goals button{padding-inline:7px}
+ .atlasKey{font-size:12px;gap:16px}
+ .atlasHeading{padding:14px 0}
+ #tryMap{padding:5px 9px;font-size:13px}
+ .harborLinks{gap:6px}
+ #book span{display:none}
+ #book{height:34px;width:34px;padding:0}
+ #atlasBack,#atlasLink{font-size:12px;min-height:34px}
+ .atlasPoint{padding-top:10px;margin-top:10px}
+ #atlasPractice{padding:16px}
+ #atlasPractice h2{font-size:17px}
+}
+@media(max-width:480px){
+ #evidence svg{display:none}
+ #evidence button{padding:4px 2px}
+ .atlasHeading h1{font-size:20px}
+ .atlasHeading p{font-size:13px}
+ #atlasGuide{padding:14px}
+ #atlasMethod{font-size:21px}
+ #atlasGuide #atlasQuestion{font-size:14px}
+}
+@media(max-width:403px){
+ .mast .brand{font-size:14px;gap:4px}
+ .mast .brand svg{width:25px}
+ #atlasLink,#atlasBack{padding-inline:5px;gap:4px}
+ #atlasLink svg{display:none}
+}
+@container atlas (max-width:604px){
+ #atlasSea{min-height:646px}
+ .atlasPort,.atlasPort[aria-pressed=true]{width:64px}
+ .atlasPort span{font-size:13px}
+ .atlasPort b{width:30px;height:30px;font-size:13px}
+}
+.atlasBoard{container:atlas / inline-size}

@@ -4,6 +4,23 @@
 
 ## 在线实验
 
+先从[建模方法全景地图](https://wuliubao.github.io/net-to-harbor/#map)选方法。地图把 16 层按证据分成六类。选「我手上有」和「我想要」，或直接点航线上的编号，查看方法、判断依据、反例与下一项值得采集的数据。
+
+| 我手上有 | 我想要 | 先看 |
+| --- | --- | --- |
+| 数量与尺寸 | 算结余、用长度估重量 | [年度收支](https://wuliubao.github.io/net-to-harbor/#map/0) · 几何相似 |
+| 几次调查 | 选增长规律、估系数、检验预测 | 边界检验 · [最小二乘](https://wuliubao.github.io/net-to-harbor/#map/3) · 留出检验 |
+| 历年变化 | 判断能否恢复、量化风险、解释变化过程 | 稳定性 · [随机模拟](https://wuliubao.github.io/net-to-harbor/#map/6) · 状态转移 · 欧拉法 · 相图 |
+| 线路与资源 | 找运输瓶颈、分配稀缺资源 | [网络流](https://wuliubao.github.io/net-to-harbor/#map/8) · 线性规划 |
+| 消息与对手 | 决定要不要买消息、预测对手回应 | [信息价值](https://wuliubao.github.io/net-to-harbor/#map/10) · 博弈均衡 |
+| 管理目标 | 确定稳态目标、比较有风险的管理规则 | 约束优化 · [政策比较](https://wuliubao.github.io/net-to-harbor/#map/15) |
+
+试选「几次调查」。如果已有增长曲线，只差一个系数，点「估计增长系数」。如果两条曲线都符合旧记录，改选「检验预测」，看看下一次调查为什么要留到最后再用。
+
+点「换题练习」，试着给六道渔港以外的问题选方法。答对后可定位到地图，再进入对应实验。地址中的 `#map/3` 表示第 3 层方法。实验页顶部的「方法地图」会定位到当前层，在同一页面直接返回原层会保留步骤、参数和答题状态。
+
+### 按顺序学习
+
 打开[数学建模实验室](https://wuliubao.github.io/net-to-harbor/)，或从下表直接进入任意一层。也可下载仓库并解压，双击 [index.html](index.html) 打开。首次运行需要联网读取 Three.js 和组件。
 
 | 三维课 | 动手做 | 试着解释 |
@@ -255,6 +272,9 @@ node --test tests/model.test.js
 | [harbor/chase.js](harbor/chase.js) | 捕食者与小鱼的三维鱼群、时间图与相图联动、零增长线和数值漂移 |
 | [harbor/stock.js](harbor/stock.js) | 产量与收益曲线、最低存量约束、稳态目标与风暴后配额对照 |
 | [harbor/hearing.js](harbor/hearing.js) | 配额和停捕线、同天气逐年回放、累计越线率、三维存量分布与听证记录导出 |
+| [harbor/atlas.js](harbor/atlas.js) | 证据与目标、推荐方法、反例、补采建议及六道换题练习 |
+| [harbor/atlas-view.js](harbor/atlas-view.js) | 地图选项联动、方法详情、练习反馈和可收藏的地址 |
+| [harbor/atlas-art.js](harbor/atlas-art.js) | 七组立体场景、航线、键盘可达的站点与 SVG 平面显示 |
 | [harbor/scene.js](harbor/scene.js) | 正交相机、水体剖面、岛屿、渔船、鱼群实例、样本鱼与量尺 |
 | [harbor/lesson.js](harbor/lesson.js) | 步骤、参数、实验、问答、公式、Python 与平面降级显示 |
 | [harbor/style.css](harbor/style.css) | 桌面与窄屏布局 |

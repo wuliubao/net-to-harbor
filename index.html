@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长、捕食者相图、约束优化与渔港听证会。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长、捕食者相图、约束优化与渔港听证会。通过建模方法全景地图按已有证据和目标选择实验。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -13,9 +13,56 @@
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
  <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a><a href="#layer13" id="nav13" data-compact="追鱼群">追着鱼群的鱼</a><a href="#layer14" id="nav14" data-compact="留多少">该留下多少鱼</a><a href="#layer15" id="nav15" data-compact="听证会">渔港听证会</a></nav>
- <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
+ <div class="harborLinks">
+ <a href="#map" class="book" id="atlasLink" aria-label="建模方法全景地图" title="建模方法全景地图"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.7"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg><span>方法地图</span></a>
+ <a href="#layer0" class="book" id="atlasBack" hidden>回到实验</a>
+ <a class="book" href="docs/Net-to-Harbor.html" id="book" aria-label="完整讲义" title="完整讲义"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg><span>完整讲义</span></a></div>
 </div></header>
 <main class="wrap">
+ <section id="atlas" hidden aria-labelledby="atlasTitle">
+  <div class="atlasHeading">
+   <h1 id="atlasTitle" tabindex="-1">建模方法全景地图</h1>
+   <p>选出已有的证据和想解决的问题，或直接点地图上的方法。<button id="findPorts">查看全图 ↓</button></p>
+   <button id="tryMap" aria-haspopup="dialog">换题练习 <span aria-hidden="true">↗</span></button>
+  </div>
+  <div id="atlasFilters">
+   <div class="atlasFilter"><h2 id="evidenceTitle"><b>01</b>我手上有</h2><div id="evidence" role="group" aria-labelledby="evidenceTitle"></div></div>
+   <div class="atlasFilter"><h2 id="goalsTitle"><b>02</b>我想要</h2><div id="goals" role="group" aria-labelledby="goalsTitle"></div></div>
+  </div>
+  <div class="atlasLayout">
+   <div class="atlasBoard">
+    <div id="atlasSea" role="group" aria-label="16 层模型地图，选择任一站查看方法">
+     <svg id="atlasCoast" aria-hidden="true"></svg>
+     <div id="atlasPorts"></div>
+    </div>
+    <div class="atlasKey"><span>当前方法</span><span>同类证据</span><span>课程顺序</span></div>
+   </div>
+   <article id="atlasGuide" aria-labelledby="atlasMethod">
+    <div class="atlasMeta"><span id="atlasNumber"></span><span id="atlasLesson"></span></div>
+    <h2 id="atlasMethod" tabindex="-1" aria-live="polite"></h2>
+    <p id="atlasQuestion"></p><p id="atlasWhy"></p>
+    <div id="atlasRule"></div>
+    <div class="atlasPoint">
+     <h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 19 18H1ZM10 7v5m0 2v1"/></svg>试一个反例</h3>
+     <p id="atlasCounter"></p>
+    </div>
+    <div class="atlasPoint">
+     <h3><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5"/><path d="m13 13 5 5m-12-9h5M8.5 6.5v5"/></svg>下一笔数据</h3>
+     <p id="atlasData"></p>
+    </div>
+    <a class="primary" id="atlasGo"></a>
+    <button id="atlasNext"></button>
+   </article>
+  </div>
+  <dialog id="atlasPractice" aria-labelledby="practiceTitle">
+   <div class="atlasMeta"><span id="practiceCount"></span><button id="endPractice" aria-label="关闭练习">×</button></div>
+   <h2 id="practiceTitle"></h2>
+   <div id="practiceOptions"></div>
+   <p id="practiceReason" role="status"></p>
+   <div class="practiceActions"><button id="practiceRoute" class="primary" hidden>在地图上看</button><button id="practiceNext">换一题</button></div>
+  </dialog>
+ </section>
+ <div id="course">
  <section class="opening"><div><div id="label" class="overline"></div><h1 id="question"></h1></div><p id="intro"></p></section>
  <div class="columns">
   <section class="lab">
@@ -348,7 +395,7 @@
     <textarea id="hearingWithdraw" rows="3" maxlength="360" required placeholder="例如，若复测后越线率超过 5%，我会暂停发放配额，降低上限后重新检验。"></textarea>
    </label>
   </div>
-  <div class="hearingActions"><button class="primary" id="hearingSave">导出听证记录 .txt</button><span id="hearingStatus" role="status"></span></div>
+  <div class="hearingActions"><button class="primary" id="hearingSave">导出听证记录 .txt</button><span id="hearingStatus" role="status"></span><a href="#map/15">建模方法全景地图 ↗</a></div>
  </section>
  <div class="supplement">
   <details id="hearingMath" hidden>
@@ -461,6 +508,7 @@
   <details><summary>用 Python 复算</summary><pre id="python"></pre><button id="copy">复制代码</button></details>
   <details><summary>这个模型忽略了什么？</summary><p id="limits"></p></details>
  </div>
+ </div>
  <footer><span>《数学建模》原书第 5 版 · 教学模拟数据</span><a href="https://github.com/wuliubao/net-to-harbor">GitHub</a></footer>
 </main>
 <noscript>请启用 JavaScript 以运行交互实验。</noscript>
@@ -486,5 +534,8 @@
 <script src="harbor/stock.js"></script>
 <script src="harbor/hearing.js"></script>
 <script src="harbor/scene.js"></script>
+<script src="harbor/atlas.js"></script>
+<script src="harbor/atlas-art.js"></script>
+<script src="harbor/atlas-view.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>
