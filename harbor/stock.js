@@ -1,3 +1,49 @@
+// Both the optimization lab and the hearing use the same 0–200 t gauge.
+// Keep the water, boat and fish meshes across edits.
+window.createStockTank=function(T,kit){
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(0,1,1,0,.1,1500);
+  camera.position.z=650;
+  scene.add(new T.HemisphereLight(0xf5ffff,0x79b6d6,.87));
+  const key=new T.DirectionalLight(0xffedd4,.68);
+  key.position.set(-3,6,5);scene.add(key);
+  const boat=kit.boat.clone();scene.add(boat);
+  const box=new T.BoxGeometry(1,1,1);
+  const panels=[0x112e45,0x235167,0x0e5c7a,0x2799ad,0x50c2cb].map(color=>{
+    const block=new T.Mesh(box,new T.MeshBasicMaterial({color}));
+    scene.add(block);return block
+  });
+  const body=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const tail=new T.MeshLambertMaterial({color:0x6de3d3,side:T.DoubleSide});
+  const iris=new T.MeshBasicMaterial({color:0x082640});
+  const school=Array.from({length:40},(_,k)=>{
+    const fish=new T.Group(),fin=new T.Mesh(kit.tail,tail),eye=new T.Mesh(kit.eye,iris);
+    fin.position.x=-.33;eye.position.set(.335,.026,.086);eye.scale.setScalar(.035);
+    fish.add(new T.Mesh(kit.body,body),fin,eye);
+    fish.rotation.set(.16,-.18,.105*Math.sin(k*4));
+    scene.add(fish);return fish
+  });
+  return (renderer,w,h,left,width,b)=>{
+    camera.right=w;camera.top=h;camera.updateProjectionMatrix();
+    const level=width*b/200,scale=Math.min(17,width*.05);
+    function slab(j,length,y,height,z){
+      panels[j].position.set(left+length/2,h-y,z);panels[j].scale.set(length,height,1)
+    }
+    slab(0,width,110,42,0);slab(1,width,86,6,0);
+    slab(2,level,110,42,2);slab(3,level,86,6,2);
+    slab(4,level,89,1.4,4);
+    boat.scale.setScalar(scale);boat.rotation.set(.28,-.37,.015);
+    boat.position.set(Math.max(left+1.5*scale,Math.min(left+level,left+width-1.5*scale)),h-86,22);
+    school.forEach((fish,k)=>{
+      const x=(Math.floor(k/2)+(k%2? .68:.35))*width/20;
+      fish.visible=x<level;
+      if(!fish.visible)return;
+      fish.position.set(left+x,h-102-k%2*16+3*Math.sin(k*2.3),10);
+      fish.scale.setScalar(Math.min(width/22,25)*(1+.08*Math.cos(k)))
+    });
+    renderer.render(scene,camera)
+  }
+};
+
 window.createStockLab=function(host,refresh){
   'use strict';
   const $=id=>document.getElementById(id),floor=$('stockFloor'),probe=$('stockProbe');
@@ -158,51 +204,6 @@ window.createStockLab=function(host,refresh){
     $('hint').textContent=trial?'拖白线查看年份':'拖白线试留 · 拖橙线设底线';
     if(s<3)$('advance').textContent=['加入捕捞成本','提高保护线','试发固定配额'][s]
   }
-  // One orthographic stock gauge shares its horizontal scale with the
-  // optimization chart. Keep the water, boat and fish meshes across edits.
-  function makeTank(T,kit){
-    const scene=new T.Scene(),camera=new T.OrthographicCamera(0,1,1,0,.1,1500);
-    camera.position.z=650;
-    scene.add(new T.HemisphereLight(0xf5ffff,0x79b6d6,.87));
-    const key=new T.DirectionalLight(0xffedd4,.68);
-    key.position.set(-3,6,5);scene.add(key);
-    const boat=kit.boat.clone();scene.add(boat);
-    const box=new T.BoxGeometry(1,1,1);
-    const panels=[0x112e45,0x235167,0x0e5c7a,0x2799ad,0x50c2cb].map(color=>{
-      const block=new T.Mesh(box,new T.MeshBasicMaterial({color}));
-      scene.add(block);return block
-    });
-    const body=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-    const tail=new T.MeshLambertMaterial({color:0x6de3d3,side:T.DoubleSide});
-    const iris=new T.MeshBasicMaterial({color:0x082640});
-    const school=Array.from({length:40},(_,k)=>{
-      const fish=new T.Group(),fin=new T.Mesh(kit.tail,tail),eye=new T.Mesh(kit.eye,iris);
-      fin.position.x=-.33;eye.position.set(.335,.026,.086);eye.scale.setScalar(.035);
-      fish.add(new T.Mesh(kit.body,body),fin,eye);
-      fish.rotation.set(.16,-.18,.105*Math.sin(k*4));
-      scene.add(fish);return fish
-    });
-    return (renderer,w,h,left,width,b)=>{
-      camera.right=w;camera.top=h;camera.updateProjectionMatrix();
-      const level=width*b/200,scale=Math.min(17,width*.05);
-      function slab(j,length,y,height,z){
-        panels[j].position.set(left+length/2,h-y,z);panels[j].scale.set(length,height,1)
-      }
-      slab(0,width,110,42,0);slab(1,width,86,6,0);
-      slab(2,level,110,42,2);slab(3,level,86,6,2);
-      slab(4,level,89,1.4,4);
-      boat.scale.setScalar(scale);boat.rotation.set(.28,-.37,.015);
-      boat.position.set(clamp(left+level,left+1.5*scale,left+width-1.5*scale),h-86,22);
-      school.forEach((fish,k)=>{
-        const x=(Math.floor(k/2)+(k%2? .68:.35))*width/20;
-        fish.visible=x<level;
-        if(!fish.visible)return;
-        fish.position.set(left+x,h-102-k%2*16+3*Math.sin(k*2.3),10);
-        fish.scale.setScalar(Math.min(width/22,25)*(1+.08*Math.cos(k)))
-      });
-      renderer.render(scene,camera)
-    }
-  }
   function draw(m,renderer,kit){
     const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
     const {plan,trial,year}=m,{c,minimum,probe:p,optimum:o,profitPeak:j}=plan;
@@ -237,7 +238,7 @@ window.createStockLab=function(host,refresh){
       label(left,top-12,lo?`存量（吨） · 纵轴从 ${lo} 起`:'存量（吨）',dim,'start')
     }else{
       if(renderer){
-        tank??=makeTank(THREE,kit);tank(renderer,w,h,left,width,p.b)
+        tank??=createStockTank(THREE,kit);tank(renderer,w,h,left,width,p.b)
       }else{
         out+=`<rect x="${left}" y="83" width="${width}" height="48" fill="#112e45"/>
           <rect x="${left}" y="83" width="${x-left}" height="48" fill="#116487"/>`;

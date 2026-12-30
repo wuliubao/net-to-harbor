@@ -91,24 +91,24 @@
     const offset=20*Math.sqrt(25-quota);
     return [100-offset,100+offset]
   }
-  // Match the workbook's seeded weather stream. A fair coin either keeps
-  // or flips the preceding year, so both conditional probabilities are 1/2.
-  function weatherStream(seed){
-    const coin=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)<2147483648);
+  // The first year is always fair. Later draws keep or flip the weather.
+  // Draw exactly 20 times per path, even if a rule empties the bay.
+  function weatherStream(seed,stay=.5){
+    const draw=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     return function(){
-      let good=coin();
+      let good=draw()<.5;
       return Array.from({length:20},(_,j)=>{
-        if(j&&!coin())good=!good;
+        if(j&&draw()>=stay)good=!good;
         return good?.6:.4
       })
     }
   }
-  function weatherPath(quota,rates){
+  function weatherPath(quota,rates,threshold=0){
     const stocks=[90],catches=[];
     let first=0,total=0;
     for(const r of rates){
       const b=stocks.at(-1);
-      const row=ledger(b,r*(b*(1-b/200)),quota);
+      const row=ledger(b,r*(b*(1-b/200)),b<threshold?0:quota);
       stocks.push(row.end);catches.push(row.catchT);
       total+=row.catchT;
       if(!first&&row.end<40)first=catches.length
@@ -127,6 +127,43 @@
     }
     return {quota,count,seed,traces,series,fails,risk:fails/count,meanCatch:total/(20*count),meanEnd:end/count,
       average:weatherPath(quota,Array(20).fill(.5)),worst:weatherPath(quota,Array(20).fill(.4))}
+  }
+  // Each prefix reports cumulative risk, catch per year and a snapshot
+  // of stocks. Count a path once, even after recovery or repeated breaches.
+  function hearingStudy(quota,threshold,stay,seed=42){
+    if(![quota,threshold,stay].every(Number.isFinite)||quota<0||threshold<0||threshold>200||
+       stay<0||stay>1||!Number.isInteger(seed))throw new RangeError('Invalid hearing scenario');
+    const count=1000,weather=weatherStream(seed,stay);
+    function rule(h,t){
+      const years=Array.from({length:20},(_,i)=>({year:i+1,fails:0,catchSum:0,endSum:0,bins:Array(10).fill(0)}));
+      return {quota:h,threshold:t,years,final:years.at(-1)}
+    }
+    function collect(plan,rates){
+      const path=weatherPath(plan.quota,rates,plan.threshold);
+      let total=0;
+      for(const row of plan.years){
+        const b=path.stocks[row.year];
+        if(path.first&&path.first<=row.year)row.fails++;
+        total+=path.catches[row.year-1];
+        row.catchSum+=total;row.endSum+=b;
+        row.bins[Math.min(9,Math.floor(b/20))]++
+      }
+      return path
+    }
+    const fixed=rule(24,0),proposed=rule(quota,threshold);
+    let sample;
+    for(let id=1;id<=count;id++){
+      const rates=weather(),a=collect(fixed,rates),b=collect(proposed,rates);
+      // Prefer the first baseline breach for the close-up. Never select
+      // the example by the proposed policy's performance.
+      if(!sample||(!sample.a.first&&a.first))sample={id,a,b}
+    }
+    for(const plan of [fixed,proposed])for(const row of plan.years){
+      row.risk=row.fails/count;row.passes=row.risk<=.05;
+      row.meanCatch=row.catchSum/(count*row.year);row.meanEnd=row.endSum/count
+    }
+    const lowerBound=Math.max(0,Math.min(90,threshold+.4*capacityTerm(threshold)-quota));
+    return {quota,threshold,stay,seed,count,fixed,proposed,sample,lowerBound}
   }
   // Condition on a poor harvest at t=0. "Poor at t" allows a recovery;
   // "poor throughout" follows just the all-poor branch.
@@ -305,7 +342,7 @@
     return {target,loss,quota,fixed:follow(false),feedback:follow(true)}
   }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay,fishRates,chase,steadyPlan,quotaTrial};
+    weatherStream,weatherPath,weatherStudy,hearingStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay,fishRates,chase,steadyPlan,quotaTrial};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

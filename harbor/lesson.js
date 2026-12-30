@@ -75,7 +75,12 @@
     intro:'海湾最多容纳 200 吨鱼。如果只捕走每年新长出的部分，就能把鱼量维持在原处。鱼少时每吨更难捕，留下多少鱼才划算？',
     steps:['看产量','算收益','划底线','试配额'],controls:[['成本参数 c','吨',0,100,5],['最低存量 M','吨',40,180,5]],
     cases:[['只看产量',0,0,80],['捕捞有成本',1,40,80],['提高保护线',2,40,145]],
-    limits:'每吨售价为 1 个收益单位，单位成本为 c/B。只比较稳态，不计达到目标的过渡成本。保护线约束目标存量。最后一步另做一次损失后的 20 年推演，无后续天气扰动。鱼船与鱼群仅作示意。'}
+    limits:'每吨售价为 1 个收益单位，单位成本为 c/B。只比较稳态，不计达到目标的过渡成本。保护线约束目标存量。最后一步另做一次损失后的 20 年推演，无后续天气扰动。鱼船与鱼群仅作示意。'},
+    {title:'明年发多少配额，什么时候要收回？',label:'第 15 层　/　渔港听证会',topic:'有风险约束的政策比较',
+    intro:'渔港有 90 吨鱼。A 每年都发 24 吨配额，B 由你定。让两条规则经历相同的 20 年，能否在控制风险的同时，让渔民多捕一点？',
+    steps:['定规则','比风险','换天气','写建议'],controls:[['年配额 H','吨',12,32],['停捕线 T','吨',0,130,5],['天气维持率 p','%',10,95,5]],
+    cases:[['低于 80 停捕',0,24,80,50],['照旧执行',0,24,0,50],['连年丰歉',0,24,80,80]],
+    limits:'海湾容量 200 吨，年初能准确调查。丰年与歉年的增长系数分别为 0.6、0.4。没有额外风暴或迁徙。5% 是课堂筛选线，实捕量不等于渔民收入。仅作教学模拟。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -387,6 +392,12 @@
     render()
   });
   function lesson14(){return stockLab.lesson(step,...p)}
+  const hearingLab=createHearingLab($('hearingPlot'),(index,value)=>{
+    choice=-1;
+    if(index!==undefined)p[index]=value;
+    render()
+  },()=>setStep(0));
+  function lesson15(){return hearingLab.lesson(step,...p)}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -402,7 +413,12 @@
     $('stage').classList.toggle('validating',layer===4);
     $('stage').classList.toggle('twins',layer===5);
     ['bayPlot','bayStrip','bayResults','bayMath'].forEach(id=>$(id).hidden=layer!==5);
-    $('play').hidden=layer===5||layer===13;
+    $('play').hidden=layer===5||layer===13||layer===15;
+    $('stage').classList.toggle('hearing',layer===15);
+    ['hearingPlot','hearingStrip','hearingStats','hearingMath','hearingMethod'].forEach(id=>$(id).hidden=layer!==15);
+    $('hearingRecord').hidden=$('hearingWeather').hidden=true;
+    $('presets').parentElement.hidden=false;
+    if(layer===15)hearingLab.enter(0,true);
     $('stage').classList.toggle('forecasting',layer===10);
     $('stage').classList.remove('pricing');
     ['forecastPlot','forecastStrip','forecastStats','forecastMath','forecastExtra'].forEach(id=>$(id).hidden=layer!==10);
@@ -550,7 +566,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11,lesson12,lesson13,lesson14][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11,lesson12,lesson13,lesson14,lesson15][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -595,7 +611,7 @@
     mark('presets',j=>(layer!==6||riskLab.isDefault())&&l.cases[j].slice(2).every((v,k)=>v===p[k])&&((layer!==1&&layer!==4)||l.cases[j][1]===step));
     $('back').disabled=step===0&&!layer;
     $('back').textContent=step===0&&layer?'回到第 '+(layer-1)+' 层':'上一步';
-    $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'继续第 '+(layer+1)+' 层 · 讲义'):'下一步';
+    $('advance').textContent=step===3?(layer<lessons.length-1?'进入第 '+(layer+1)+' 层':'填写听证记录'):'下一步';
     if(layer===7)memoryLab.panel(d);
     if(layer===8)flowLab.panel(d);
     if(layer===9)iceLab.panel(d);
@@ -604,13 +620,14 @@
     if(layer===12)eulerLab.panel(d);
     if(layer===13)chaseLab.panel(d);
     if(layer===14)stockLab.panel(d);
+    if(layer===15)hearingLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:layer===12?eulerLab:layer===13?chaseLab:layer===14?stockLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:layer===12?eulerLab:layer===13?chaseLab:layer===14?stockLab:layer===15?hearingLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -630,8 +647,10 @@
   new ResizeObserver(()=>{if(layer===12&&!scene)eulerLab.draw(lesson12().m,null)}).observe($('eulerPlot'));
   new ResizeObserver(()=>{if(layer===13&&!scene)chaseLab.draw(lesson13().m,null)}).observe($('chasePlot'));
   new ResizeObserver(()=>{if(layer===14&&!scene)stockLab.draw(lesson14().m,null)}).observe($('stockPlot'));
+  new ResizeObserver(()=>{if(layer===15&&!scene)hearingLab.draw(lesson15().m,null)}).observe($('hearingPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
+    if(layer===15){choice=-1;hearingLab.enter(step,preset)}
     if(layer===9){choice=-1;iceLab.enter(step,p)}
     if(layer===10){choice=-1;forecastLab.enter(step)}
     if(layer===11){choice=-1;fleetLab.enter(step,preset)}
@@ -666,7 +685,7 @@
     }
     render()
   }
-  function stop(){if(layer===13)chaseLab.pause();if(layer===8)flowLab.pause();if(layer===5)clearTimeout(timer);else clearInterval(timer);timer=0;playLabel()}
+  function stop(){if(layer===15)hearingLab.pause();if(layer===13)chaseLab.pause();if(layer===8)flowLab.pause();if(layer===5)clearTimeout(timer);else clearInterval(timer);timer=0;playLabel()}
   function playLabel(){
     $('bayPlay').textContent=timer?'暂停':year===20?'重播':'播放';
     $('bayPlay').setAttribute('aria-label',timer?'暂停模拟':year===20?'重播 20 年':'播放 20 年');
@@ -685,7 +704,15 @@
     playLabel()
   };
   $('back').onclick=()=>{stop();if(step)setStep(step-1);else location.hash='layer'+(layer-1)};
-  $('advance').onclick=()=>{stop();if(step<3)forward();else if(layer<lessons.length-1)location.hash='layer'+(layer+1);else openBook('#layer'+(layer+1))};
+  $('advance').onclick=()=>{
+    stop();
+    if(step<3)forward();
+    else if(layer<lessons.length-1)location.hash='layer'+(layer+1);
+    else{
+      $('hearingDoubt').focus({preventScroll:true});
+      $('hearingRecord').scrollIntoView({block:'center'})
+    }
+  };
   $('steps').onclick=e=>{let b=e.target.closest('button');if(b){stop();setStep(+b.dataset.s)}};
   $('presets').onclick=e=>{
     let b=e.target.closest('button');if(!b)return;
@@ -720,8 +747,6 @@
     try{await navigator.clipboard.writeText(pythonSource);$('copy').textContent='已复制'}
     catch{let range=document.createRange();range.selectNodeContents($('python'));let s=getSelection();s.removeAllRanges();s.addRange(range);$('copy').textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}
   };
-  function openBook(hash=''){
-    const link=$('book').getAttribute('href')+hash;location.href=link;
-  }
+
   addEventListener('hashchange',init);init()
 })();

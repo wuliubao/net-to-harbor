@@ -949,3 +949,85 @@ body:has(.twins) #choices button:last-child:nth-child(odd){grid-column:1/-1}
  #stockChart{font-size:12px}
  #stockFloor{height:27px;width:57px;font-size:13px}
 }
+
+/* Layer 15. Compare the two policies on the same time and stock scales. */
+.stage.hearing{container-type:inline-size;height:clamp(478px,35vw,535px);background:radial-gradient(ellipse at 40% 26%,#193e56,#0e2338 65%,#09182a)}
+.hearing .canvas{pointer-events:none}
+.hearing .hud{inset:12px 19px auto}
+.hearing .hud>div:first-child{display:flex;align-items:baseline;gap:8px}
+.hearing .hudvalue{font-size:26px;color:var(--mint)}
+.hearing #legend,.hearing #hint{bottom:7px}
+#hearingPlot,#hearingChart{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+#hearingPlot{touch-action:pan-y;cursor:ew-resize}
+#hearingChart{pointer-events:none;font:14px var(--mono)}
+#hearingChart text{stroke:#0c2032;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+#hearingMark{position:absolute;transform:translate(-50%,-50%);transition:none;touch-action:none;cursor:ew-resize;padding:0;border:2px solid var(--orange);color:#ffca8b;background:#412e22;font:600 15px var(--mono);height:30px;width:64px}
+#hearingMark:before{content:"";position:absolute;inset:-7px}
+#hearingPlot.locked #hearingMark{height:22px;width:32px;color:white;border-color:var(--blue);background:#143954;font:700 17px/1 sans-serif}
+#hearingStrip,#hearingWeather,.hearingActions{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 20px;background:#0d2031}
+#hearingStrip button,#hearingWeather button{padding:5px 11px;min-height:36px}
+#hearingTime{margin:0;min-width:0;flex:1}
+#hearingYear{width:5em;font:600 15px var(--mono);text-align:center}
+#hearingWeather{padding:14px 0 0;margin-top:13px;gap:7px;background:none}
+#hearingWeather button{flex:1}
+#hearingEdit{color:var(--orange)}
+.lab:has(.hearing) #sliders{gap:18px}
+.lab:has(.hearing) input:disabled{cursor:default;opacity:.5}
+#hearingStats table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.75}
+#hearingStats th{text-align:left;font-weight:400;color:#c4d6e6;padding:2px 0}
+#hearingStats th+th,#hearingStats td{font:600 15px var(--mono);text-align:right}
+#hearingStats tr>:nth-child(2){color:var(--orange)}
+#hearingStats tr>:nth-child(3){color:var(--mint)}
+#hearingStats thead{border-bottom:1px solid var(--line)}
+#hearingStats #hearingNote{font-size:14px;line-height:1.6;margin-top:8px;color:#c0d5e7}
+#hearingBound{color:var(--mint)}
+#hearingRecord{background:#0e1e2e;border:1px solid #386a76;border-radius:16px;padding:22px 24px;margin-top:20px}
+#hearingRecord h2{font-size:22px;margin:6px 0}
+#hearingEvidence{color:#c8dce9}
+.hearingFields{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+.hearingFields label{font-size:15px}
+.hearingFields textarea{display:block;width:100%;min-height:88px;margin-top:7px;border-radius:9px;color:var(--ice);background:#081622;font:inherit;resize:vertical;padding:9px 12px;border:1px solid #38576a}
+.hearingFields textarea:focus{outline:2px solid var(--mint)}
+.hearingFields textarea::placeholder{color:#93acbf}
+.hearingActions{padding:15px 0 0;color:var(--mint);font-size:14px;flex-wrap:wrap;background:none;overflow-wrap:anywhere}
+@media(min-width:1071px){
+ .mast nav{gap:clamp(4px,calc(2.5vw - 25px),10px);justify-content:space-between;flex:1;margin-right:0}
+}
+@media(min-width:1071px) and (max-width:1210px),(min-width:501px) and (max-width:810px){
+ .mast nav a:nth-child(2):before{content:'称重'}
+ .mast nav a:nth-child(9):before{content:'到岸'}
+ .mast nav a:nth-child(10):before{content:'分冰'}
+ .mast nav a:nth-child(11):before{content:'预报'}
+ .mast nav a:nth-child(12):before{content:'船队'}
+ .mast nav a:nth-child(15):before{content:'留鱼'}
+ .mast nav a:nth-child(16):before{content:'听证'}
+}
+@media(max-width:700px){
+ .hearingFields{grid-template-columns:1fr}
+ #hearingRecord{padding:15px}
+}
+@media(max-width:540px){
+ .stage.hearing{height:468px}
+ #hearingStrip{gap:6px;padding:9px}
+ #hearingStrip button,#hearingWeather button{font-size:12px;padding:5px}
+ #hearingWeather{display:grid;grid-template-columns:1fr 1fr}
+ #hearingYear{font-size:12px}
+ .lab:has(.hearing) #presets button{font-size:12px;padding:4px}
+ .lab:has(.hearing) #sliders{gap:12px}
+ #hearingStats th+th,#hearingStats td{font-size:13px}
+ #hearingStats table{font-size:13px}
+ body:has(.hearing) #question{text-wrap:wrap;max-width:8em}
+}
+@container(max-width:630px){
+ .hearing #hint{display:none}
+}
+@container(max-width:534px){
+ .hearing .hud{inset:10px 12px auto}
+ .hearing .hud>div:first-child{gap:5px}
+ .hearing .hudvalue{font-size:20px}
+ .hearing .hudvalue small,.hearing .hudlabel{font-size:12px;letter-spacing:0;margin-left:2px}
+ .hearing #legend{left:0;right:0;justify-content:center;font-size:clamp(10px,3.6cqw,12px);gap:8px}
+ .hearing #legend i{margin-right:3px}
+ #hearingChart{font-size:12px}
+ #hearingMark{font-size:13px;width:56px}
+}

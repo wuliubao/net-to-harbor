@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay, fishRates, chase, steadyPlan, quotaTrial } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, hearingStudy, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay, fishRates, chase, steadyPlan, quotaTrial } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -585,4 +585,82 @@ test('第 14 层 · 复现第 5 层，固定配额在分界线两侧的后果不
   close(hard.feedback.years[0].catchT,0);
   close(quotaTrial(120,40).fixed.stocks.at(-1),80);
   for(const args of [[0,0],[120,-1],[120,121],[Infinity,5]])assert.throws(()=>quotaTrial(...args),RangeError)
+});
+test('第 15 层 · 听证会与讲义的两种天气对照一致',()=>{
+  for(const [p,fail,catchA,endA,catchB,endB] of [
+    [.5,112,23.67188289920965,92.61085097728088,23.5152,111.72346335353413],
+    [.8,299,22.147788068656347,76.6815903658304,23.0088,114.57518183456128]
+  ]){
+    const {fixed,proposed,sample,lowerBound}=hearingStudy(24,80,p);
+    assert.equal(sample.id,3);
+    assert.equal(sample.a.rates,sample.b.rates);
+    assert.equal(sample.a.first,p===.5?16:10);
+    assert.equal(sample.b.catches[3],0);
+    assert.equal(fixed.final.fails,fail);
+    assert.equal(fixed.final.passes,false);
+    assert.equal(proposed.final.fails,0);
+    assert.equal(proposed.final.passes,true);
+    close(lowerBound,75.2);
+    close(fixed.final.meanCatch,catchA);close(fixed.final.meanEnd,endA);
+    close(proposed.final.meanCatch,catchB);close(proposed.final.meanEnd,endB)
+  }
+});
+test('第 15 层 · 规则相同时二十个年份都配对，第 6 层逐个种子复现',()=>{
+  for(const seed of [42,97,2026]){
+    const {fixed,proposed}=hearingStudy(24,0,.5,seed);
+    assert.deepEqual(fixed,proposed);
+    const earlier=weatherStudy(24,1000,seed);
+    assert.equal(fixed.final.fails,earlier.fails);
+    close(fixed.final.meanCatch,earlier.meanCatch);
+    close(fixed.final.meanEnd,earlier.meanEnd)
+  }
+});
+test('第 15 层 · 先判断是否停捕，恰好等于阈值仍捕，实捕受可用量限制',()=>{
+  const poor=Array(20).fill(.4);
+  assert.equal(weatherPath(24,poor,90).catches[0],24);
+  assert.equal(weatherPath(24,poor,91).catches[0],0);
+  const empty=weatherPath(200,poor,0);
+  close(empty.catches[0],109.8);assert.equal(empty.first,1);
+  assert.equal(empty.total,empty.catches[0]);
+  const never=hearingStudy(32,200,.95);
+  assert.equal(never.proposed.final.meanCatch,0);assert.equal(never.lowerBound,90);
+  assert.equal(hearingStudy(24,0,.5).lowerBound,0)
+});
+test('第 15 层 · 分布逐年合计一千，越线后恢复也不撤销，停捕年计入平均',()=>{
+  const {fixed,proposed}=hearingStudy(32,40,.95),end=proposed.final;
+  for(const policy of [fixed,proposed]){
+    let prior=0;
+    for(const row of policy.years){
+      assert.equal(row.bins.reduce((x,y)=>x+y),1000);
+      assert.ok(row.fails>=prior&&row.fails<=1000);
+      assert.ok(row.fails>=row.bins[0]+row.bins[1]);
+      prior=row.fails
+    }
+  }
+  assert.equal(end.fails,1000);
+  assert.ok(end.bins[0]+end.bins[1]<end.fails);
+  assert.deepEqual(proposed.years[0].bins,[0,0,0,511,489,0,0,0,0,0]);
+  assert.deepEqual(end.bins,[0,497,503,0,0,0,0,0,0,0]);
+  close(end.meanCatch,20.7152)
+});
+test('第 15 层 · 年末 40 吨不越线，恰好 5% 通过筛选',()=>{
+  // Use the unrounded available stock to hit exactly 40 in floating point.
+  const available=weatherPath(0,[.4]).end;
+  const edge=weatherPath(available-40,[.4]);
+  assert.equal(edge.end,40);assert.equal(edge.first,0);
+  assert.equal(weatherPath(available-40+1e-6,[.4]).first,1);
+  const on=hearingStudy(24,0,.35,4).proposed.final,above=hearingStudy(24,0,.35,5).proposed.final;
+  assert.equal(on.fails,50);assert.equal(on.passes,true);
+  assert.equal(above.fails,51);assert.equal(above.passes,false)
+});
+test('第 15 层 · 首年丰歉各半，保持与交替使用相同的抽样位置',()=>{
+  const same=weatherStream(97,1),flip=weatherStream(97,0),coin=weatherStream(97);
+  for(let i=0;i<25;i++){
+    const a=same(),b=flip(),c=coin();
+    assert.ok(a.every(x=>x===c[0]));
+    assert.ok(b.every((x,j)=>x===(j%2?1-c[0]:c[0])))
+  }
+  for(const args of [[-1,80,.5],[24,201,.5],[24,80,1.1],[24,80,.5,.1]]){
+    assert.throws(()=>hearingStudy(...args),RangeError)
+  }
 });

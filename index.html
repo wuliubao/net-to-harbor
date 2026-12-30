@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长、捕食者相图与约束优化。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长、捕食者相图、约束优化与渔港听证会。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a><a href="#layer13" id="nav13" data-compact="追鱼群">追着鱼群的鱼</a><a href="#layer14" id="nav14" data-compact="留多少">该留下多少鱼</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a><a href="#layer13" id="nav13" data-compact="追鱼群">追着鱼群的鱼</a><a href="#layer14" id="nav14" data-compact="留多少">该留下多少鱼</a><a href="#layer15" id="nav15" data-compact="听证会">渔港听证会</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,10 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="hearingPlot" hidden>
+     <svg id="hearingChart" aria-hidden="true"></svg>
+     <button id="hearingMark" role="slider"></button>
+    </div>
     <div id="stockPlot" hidden>
      <svg id="stockChart" aria-hidden="true"></svg>
      <button id="stockFloor" role="slider" aria-label="最低存量 M，单位吨" aria-valuemin="40" aria-valuemax="180"></button>
@@ -119,6 +123,12 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="hearingStrip" hidden>
+    <button class="primary" id="hearingPlay">播放</button>
+    <input type="range" min="1" max="20" step="1" id="hearingTime" aria-label="回放年份">
+    <output for="hearingTime" id="hearingYear"></output>
+    <button id="hearingJump"></button>
    </div>
    <div id="stockStrip" hidden>
     <div id="stockSides">
@@ -250,7 +260,12 @@
     </div>
    </div>
    <div class="timeline"><button id="play" class="primary" aria-label="播放步骤"></button><div class="steps" id="steps"></div></div>
-   <div class="controls"><div id="sliders"></div><div class="scenarios"><span>小实验</span><div id="presets"></div></div></div>
+   <div class="controls"><div id="sliders"></div><div class="scenarios"><span>小实验</span><div id="presets"></div></div>
+    <div id="hearingWeather" hidden>
+     <button id="hearingEdit">修改规则</button><button data-stay="50">独立 50%</button><button data-stay="80">持续 80%</button>
+     <button id="hearingSeed" title="切换天气种子"></button>
+    </div>
+   </div>
   </section>
   <aside class="lecture">
    <div class="caption"><span id="topic"></span><span id="count"></span></div>
@@ -258,6 +273,13 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="hearingStats" hidden>
+    <table aria-label="相同天气下两套规则的二十年表现">
+     <thead><tr><th>20 年 · 千条路径</th><th>A 固定</th><th>B 提案</th></tr></thead>
+     <tbody id="hearingRows"></tbody>
+    </table>
+    <p id="hearingNote"></p>
+   </section>
    <section id="stockStats" hidden>
     <div id="stockList"></div>
     <p id="stockNote"></p>
@@ -314,7 +336,34 @@
    <div class="footNav"><button id="back" class="quiet">上一步</button><button id="advance" class="primary">下一步</button></div>
   </aside>
  </div>
+ <section id="hearingRecord" aria-labelledby="recordTitle" hidden>
+  <div class="caption"><span>第 15 层　/　结课记录</span><a href="#layer0">回到第一网 ↗</a></div>
+  <h2 id="recordTitle">给渔港的一页建议书</h2>
+  <p id="hearingEvidence"></p>
+  <div class="hearingFields">
+   <label>最强的反对意见是什么？你会补采什么数据？
+    <textarea id="hearingDoubt" rows="3" maxlength="360" required placeholder="例如，调查可能高估鱼量。我会让两组调查员独立估算同一片海湾，比较误差。"></textarea>
+   </label>
+   <label>什么情况出现就撤回？改用哪条规则？
+    <textarea id="hearingWithdraw" rows="3" maxlength="360" required placeholder="例如，若复测后越线率超过 5%，我会暂停发放配额，降低上限后重新检验。"></textarea>
+   </label>
+  </div>
+  <div class="hearingActions"><button class="primary" id="hearingSave">导出听证记录 .txt</button><span id="hearingStatus" role="status"></span></div>
+ </section>
  <div class="supplement">
+  <details id="hearingMath" hidden>
+   <summary>一次也没越线，凭什么说下次也安全？</summary>
+   <p>千次模拟只给出样本频率。若年初能准确测量，且最差年份的增长系数仍有 0.4，可以直接算一个下界。年初 B ≥ T 时，年末至少有 max(0, B + 0.4B(1 − B/200) − H) 吨。括号中的函数在 0 到 200 吨之间递增，取 B = T 最保守。</p>
+   <p>若 B &lt; T，整年停捕，存量不会减少。初始为 90 吨，增长也不会让存量超过 200 吨。于是对所有年份都可取下界 L = min(90, max(0, T + 0.4T(1 − T/200) − H))。</p>
+   <p id="hearingBound"></p>
+   <p>如果漏算了风暴损失，或调查把 76 吨误报为 81 吨，规则的触发条件就可能失效。需要先检查增长和调查误差，再讨论保证。</p>
+  </details>
+  <details id="hearingMethod" hidden>
+   <summary>为什么要让两条规则经历同一场天气？</summary>
+   <p>若只给其中一条规则遇上连年丰收，就很难判断多捕的鱼来自规则还是天气。这里先抽完整的 20 年，再给 A 和 B 各用一次。每条路径首年丰歉各半，往后按 p 保持前一年的天气。</p>
+   <p>每年先按年初存量决定能不能出海，再增长，最后实捕不超过可用量。低于 T 是停捕条件，年末低于 40 吨才记风险。越线后即使恢复，这条路径仍算一次。</p>
+   <p>先筛选越线率不超过 5% 的方案，再比较年均实捕。年均实捕按全部路径的全部年份计算，停捕年也计入。柱图每 20 吨一组，左闭右开，最后一组含 200 吨。停捕补偿、售价和成本不在本次比较中。</p>
+  </details>
   <details id="stockMath" hidden>
    <summary>为什么扣除成本，反而要多留一些鱼？</summary>
    <p>设年初有 B 吨鱼，一年净增长 G(B) = B(200 − B)/400 吨。捕走 G(B) 就回到原来的 B。把式子写成 25 − (B − 100)²/400，可见在 100 吨处产量最高。</p>
@@ -435,6 +484,7 @@
 <script src="harbor/euler.js"></script>
 <script src="harbor/chase.js"></script>
 <script src="harbor/stock.js"></script>
+<script src="harbor/hearing.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>
