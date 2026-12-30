@@ -271,8 +271,41 @@
     const yPeak=xPeak?crest('y',xPeak.i+1):null;
     return {x0,y0,points,coarse,fine,xPeak,yPeak,equilibrium:atRest}
   }
+  // Annual revenue uses a normalized price of 1. Use the factored
+  // quadratic to keep the two peaks exact even at half-tonne stocks.
+  function steadyPlan(c,minimum,stock){
+    if(!(Number.isFinite(c)&&c>=0&&c<200&&Number.isFinite(minimum)&&minimum>0&&minimum<=200))
+      throw new RangeError('Expected 0 <= c < 200 and 0 < M <= 200');
+    function at(b){
+      if(!(Number.isFinite(b)&&b>0&&b<=200))throw new RangeError('Expected 0 < B <= 200');
+      const harvest=.5*capacityTerm(b),cost=c*(200-b)/400;
+      return {b,harvest,cost,unit:c/b,net:(b-c)*(200-b)/400,feasible:b>=minimum}
+    }
+    const yieldPeak=at(100),profitPeak=at((200+c)/2);
+    const optimum=at(Math.max(minimum,profitPeak.b));
+    return {c,minimum,yieldPeak,profitPeak,optimum,probe:stock===undefined?optimum:at(stock)}
+  }
+
+  // A single loss comes before the first season. Use the same stock
+  // accounting as layer 5 for both policies, including the catch cap.
+  function quotaTrial(target,loss){
+    if(!(Number.isFinite(target)&&target>0&&target<=200&&Number.isFinite(loss)&&loss>=0&&loss<=target))
+      throw new RangeError('Expected 0 <= loss <= target <= 200 and target > 0');
+    const quota=.5*capacityTerm(target);
+    function follow(feedback){
+      const stocks=[target-loss],years=[];
+      for(let i=0;i<20;i++){
+        const stock=stocks[i],gain=.5*capacityTerm(stock);
+        const requested=feedback?Math.max(0,stock+gain-target):quota;
+        const row={stock,gain,...ledger(stock,gain,requested)};
+        stocks.push(row.end);years.push(row)
+      }
+      return {stocks,years}
+    }
+    return {target,loss,quota,fixed:follow(false),feedback:follow(true)}
+  }
   const model={mass,measure,ledger,growth,capacityTerm,fit,loss,predict,validate,season,compareBays,crossings,
-    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay,fishRates,chase};
+    weatherStream,weatherPath,weatherStudy,weatherMemory,harborFlow,sailingPosition,fishPlan,forecast,fleetGame,stockAt,eulerBay,fishRates,chase,steadyPlan,quotaTrial};
   if (typeof module!=='undefined' && module.exports) module.exports=model;
   else root.HarborModel=model;
 })(globalThis);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从一网鱼到一座渔港 · 数学建模实验室</title>
-<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长与捕食者相图。">
+<meta name="description" content="从一网鱼到一座渔港，用三维实验学习存量、流量与几何相似，比较增长模型，用最小二乘法估计参数，用留出数据检验预测，再模拟天气带来的捕捞风险，探索天气变化、渔港运输、资源分配、预报价值、船队博弈、连续增长、捕食者相图与约束优化。">
 <link rel="stylesheet" href="harbor/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
  <a class="brand" href="#layer0">
  <svg width="42" height="34" viewBox="0 0 46 34" aria-hidden="true"><path fill="#60e5c1" d="M1 5l13 9L31 4 45 16 30 19 15 18 1 29l3-12z"/><path fill="#52bfef" d="M14 19l15 10 16-12-14 4z"/><path fill="#149e9f" d="M14 14L31 4l-5 13z"/><circle cx="35" cy="12" r="1.8" fill="#07101b"/></svg>
  从一网鱼到一座渔港</a>
- <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a><a href="#layer13" id="nav13" data-compact="追鱼群">追着鱼群的鱼</a></nav>
+ <nav aria-label="课程"><a href="#layer0" id="nav0" data-compact="一网鱼">一网鱼</a><a href="#layer1" id="nav1" data-compact="用尺子称重">用尺子称重</a><a href="#layer2" id="nav2" data-compact="增长曲线">给增长画一条线</a><a href="#layer3" id="nav3" data-compact="定参数">给模型定参数</a><a href="#layer4" id="nav4" data-compact="藏起调查">藏起四次调查</a><a href="#layer5" id="nav5" data-compact="双湾对照">两片海的分界线</a><a href="#layer6" id="nav6" data-compact="跑千次">重来一千次</a><a href="#layer7" id="nav7" data-compact="天气记忆">天气会记住昨天吗</a><a href="#layer8" id="nav8" data-compact="渔船到岸">渔船到岸</a><a href="#layer9" id="nav9" data-compact="一箱冰给谁">一箱冰给谁</a><a href="#layer10" id="nav10" data-compact="预报价值">预报值多少钱</a><a href="#layer11" id="nav11" data-compact="两支船队">两支船队</a><a href="#layer12" id="nav12" data-compact="切时间">把一年切开</a><a href="#layer13" id="nav13" data-compact="追鱼群">追着鱼群的鱼</a><a href="#layer14" id="nav14" data-compact="留多少">该留下多少鱼</a></nav>
  <a class="book" href="docs/Net-to-Harbor.html" id="book"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 22 22"><path d="M11 5Q7 2 2 4V18Q7 16 11 19Q15 16 20 18V4Q15 2 11 5V19"/></svg>完整讲义</a>
 </div></header>
 <main class="wrap">
@@ -21,6 +21,11 @@
   <section class="lab">
    <div class="stage" id="stage">
     <div class="canvas" id="world" aria-label="拖动旋转，滚轮缩放。可用方向键旋转、加减键缩放，按 Home 回到初始视角。" tabindex="0"></div>
+    <div id="stockPlot" hidden>
+     <svg id="stockChart" aria-hidden="true"></svg>
+     <button id="stockFloor" role="slider" aria-label="最低存量 M，单位吨" aria-valuemin="40" aria-valuemax="180"></button>
+     <button id="stockProbe" role="slider" aria-label="试留存量，单位吨">↔</button>
+    </div>
     <div id="chasePlot" hidden>
      <svg id="chaseChart" aria-hidden="true"></svg>
      <div id="chaseTime"></div>
@@ -114,6 +119,17 @@
     <span id="hint"></span>
     <div id="fallback" hidden>三维组件暂不可用，已切换到平面示意。参数和计算仍可操作。</div>
     <div id="legend"></div>
+   </div>
+   <div id="stockStrip" hidden>
+    <div id="stockSides">
+     <button data-b="80">留 80 吨</button><button data-b="100">留 100 吨</button><button data-b="120">留 120 吨</button>
+    </div>
+    <div id="stockPeaks">
+     <button id="stockYield">产量峰</button><button id="stockProfit">收益峰</button><button id="stockBest">可行最优</button><button id="stockCost">显示成本</button>
+    </div>
+    <div id="stockStorm" role="group" aria-label="首年开始前的一次性损失" hidden>
+     <button data-loss="0">没有损失</button><button data-loss="5">损失 5 吨</button><button data-loss="45">损失 45 吨</button>
+    </div>
    </div>
    <div id="chaseStrip" hidden>
     <div id="chaseTransport">
@@ -242,6 +258,10 @@
    <p id="explain"></p>
    <div id="calc"><div id="formula"></div><div id="substitution" aria-live="polite"></div></div>
    <section id="accounts"></section>
+   <section id="stockStats" hidden>
+    <div id="stockList"></div>
+    <p id="stockNote"></p>
+   </section>
    <section id="chaseStats" hidden>
     <div id="chaseList"></div>
     <p id="chaseNote"></p>
@@ -295,6 +315,18 @@
   </aside>
  </div>
  <div class="supplement">
+  <details id="stockMath" hidden>
+   <summary>为什么扣除成本，反而要多留一些鱼？</summary>
+   <p>设年初有 B 吨鱼，一年净增长 G(B) = B(200 − B)/400 吨。捕走 G(B) 就回到原来的 B。把式子写成 25 − (B − 100)²/400，可见在 100 吨处产量最高。</p>
+   <p>每吨售价为 1，单位成本为 c/B。年净收益 J(B) = G(B)(1 − c/B) = (B − c)(200 − B)/400。存量越大，每吨成本越低。当 B 小于 c，每捕一吨都亏钱。</p>
+   <p>配方得 J(B) = (200 − c)²/1600 − [B − (200 + c)/2]²/400。收益峰在 (200 + c)/2。若保护线 M 已越过它，剩余区间内收益只会下降，所以最优存量 B* = max(M, (200 + c)/2)。白色手柄每次移动半吨，最优值直接由公式求出。</p>
+  </details>
+  <details id="stockCheck" hidden>
+   <summary>已经算出目标，能照着它年年发同一张配额吗？</summary>
+   <p>假设目标是 120 吨，稳态捕捞量是 24 吨。风暴后只剩 75 吨，首年仅增长 23.4375 吨。若仍捕 24 吨，年末只剩 74.4375 吨。保护线只限制目标的选择，无法阻止真实存量跌破它。</p>
+   <p>「试配额」让两种规则从相同的受损存量出发。固定配额每年仍申请捕 G(B*)，实际最多捕到零。另一种规则先让鱼增长，只取超过 B* 的部分。后者可能需要停捕，图中只比较存量，未评估过渡期收益。</p>
+   <p>选「捕捞有成本」，再比较损失 5 吨和 45 吨。两种起点是 115 与 75 吨，恰好对应<a href="#layer5">第 5 层「两片海的分界线」</a>中风暴后的两湾。</p>
+  </details>
   <details id="chaseMath" hidden>
    <summary>两种鱼怎样改变彼此的增长速度？</summary>
    <p>设小鱼指数为 x，捕食者指数为 y。若没有捕食者，小鱼每年的自然增长率是 0.8。两群鱼相遇的机会与 xy 成正比，每年的损失项为 0.04xy。两项合起来，dx/dt = x(0.8 − 0.04y)。</p>
@@ -402,6 +434,7 @@
 <script src="harbor/fleets.js"></script>
 <script src="harbor/euler.js"></script>
 <script src="harbor/chase.js"></script>
+<script src="harbor/stock.js"></script>
 <script src="harbor/scene.js"></script>
 <script src="harbor/lesson.js"></script>
 </body></html>

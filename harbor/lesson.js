@@ -70,7 +70,12 @@
     intro:'海湾里多了一群吃小鱼的捕食者。小鱼越多，捕食者的食物越充足。等小鱼开始减少，捕食者还会继续增加多久？',
     steps:['找波峰','画相图','找平衡','辨漂移'],controls:[['小鱼初值 x','',15,55],['捕食者初值 y','',8,36]],
     cases:[['错开的峰',0,40,20],['恰好平衡',0,30,20],['捕食者偏多',0,40,32]],
-    limits:'两种数量都用标准化指数表示，鱼群只作示意。不计捕捞、迁徙和自身拥挤。连续模型用四阶龙格库塔法求近似解，每步 0.025 年，共 20 年。波峰在这个时间网格上选取。'}
+    limits:'两种数量都用标准化指数表示，鱼群只作示意。不计捕捞、迁徙和自身拥挤。连续模型用四阶龙格库塔法求近似解，每步 0.025 年，共 20 年。波峰在这个时间网格上选取。'},
+    {title:'年产量最高的地方，也最赚钱吗？',label:'第 14 层　/　该留下多少鱼',topic:'连续约束优化',
+    intro:'海湾最多容纳 200 吨鱼。如果只捕走每年新长出的部分，就能把鱼量维持在原处。鱼少时每吨更难捕，留下多少鱼才划算？',
+    steps:['看产量','算收益','划底线','试配额'],controls:[['成本参数 c','吨',0,100,5],['最低存量 M','吨',40,180,5]],
+    cases:[['只看产量',0,0,80],['捕捞有成本',1,40,80],['提高保护线',2,40,145]],
+    limits:'每吨售价为 1 个收益单位，单位成本为 c/B。只比较稳态，不计达到目标的过渡成本。保护线约束目标存量。最后一步另做一次损失后的 20 年推演，无后续天气扰动。鱼船与鱼群仅作示意。'}
   ];
   let pythonSource='',layer=0,step=0,p=[],scene=null,motionOff=matchMedia('(prefers-reduced-motion: reduce)').matches,wire=false,timer=0,choice=-1;
   const icon=paused=>`<svg viewBox="0 0 20 20" aria-hidden="true">${paused?'<path fill="currentColor" stroke="none" d="M5 3l12 7-12 7Z"/>':'<path fill="currentColor" stroke="none" d="M4 3h4v14H4zM12 3h4v14h-4z"/>'}</svg>`;
@@ -376,6 +381,12 @@
     render()
   });
   function lesson13(){return chaseLab.lesson(step,...p)}
+  const stockLab=createStockLab($('stockPlot'),minimum=>{
+    stop();choice=-1;
+    if(minimum!==undefined)p[1]=minimum;
+    render()
+  });
+  function lesson14(){return stockLab.lesson(step,...p)}
   function init(){
     stop();layer=Math.max(0,lessons.findIndex((_,j)=>location.hash==='#layer'+j));step=0;choice=-1;
     const l=lessons[layer];p=l.cases[0].slice(2);
@@ -399,6 +410,9 @@
     $('stage').classList.toggle('fleets',layer===11);
     ['fleetPlot','fleetStrip','fleetStats','fleetMath','fleetJoint'].forEach(id=>$(id).hidden=layer!==11);
     if(layer===11)fleetLab.enter(0,true);
+    $('stage').classList.toggle('reserving',layer===14);
+    ['stockPlot','stockStrip','stockStats','stockMath','stockCheck'].forEach(id=>$(id).hidden=layer!==14);
+    if(layer===14)stockLab.enter(0,true);
     $('stage').classList.toggle('chasing',layer===13);
     ['chasePlot','chaseStrip','chaseStats','chaseMath','chaseCheck'].forEach(id=>$(id).hidden=layer!==13);
     if(layer===13)chaseLab.enter(0,true);
@@ -536,7 +550,7 @@
       quiz,code,line:[5,1,3,7][step]}
   }
   function render(){
-    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11,lesson12,lesson13][layer]();
+    const l=lessons[layer],d=[lesson0,lesson1,lesson2,lesson3,lesson4,lesson5,lesson6,lesson7,lesson8,lesson9,lesson10,lesson11,lesson12,lesson13,lesson14][layer]();
     if(layer)$('question').textContent=l.title;
     else $('question').textContent='配额 '+p[2]+' 吨，明年还剩多少鱼？';
     const [label,val,unit]=d.hud;
@@ -589,13 +603,14 @@
     if(layer===11)fleetLab.panel(d);
     if(layer===12)eulerLab.panel(d);
     if(layer===13)chaseLab.panel(d);
+    if(layer===14)stockLab.panel(d);
     if(layer===4&&step===0)$('advance').textContent='揭开四点';
     if(layer===5&&step<3)$('advance').textContent=['看第一年','看第 20 年','找平衡点'][step];
     $('copy').textContent='复制代码';$('python').textContent=pythonSource=d.code.join('\n');
     if(window.NV)NV.code($('python'),d.code.map(s=>[s]),[d.line]);
     $('motion').innerHTML=icon(motionOff);
     $('motion').title=motionOff?'恢复场景动效':'暂停场景动效';$('motion').setAttribute('aria-label',$('motion').title);
-    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:layer===12?eulerLab:layer===13?chaseLab:null;
+    const chart=layer===2?plot:layer===3?fitPlot:layer===4?validator:layer===5?bayPlot:layer===6?riskLab:layer===7?memoryLab:layer===8?flowLab:layer===9?iceLab:layer===10?forecastLab:layer===11?fleetLab:layer===12?eulerLab:layer===13?chaseLab:layer===14?stockLab:null;
     if(scene)try{scene.update({layer,p,step,m:d.m,plot:chart})}catch(e){console.warn(e);fallback()}
     if(!scene){
       if(chart){$('world').replaceChildren();chart.draw(d.m,null)}
@@ -614,6 +629,7 @@
   new ResizeObserver(()=>{if(layer===11&&!scene)fleetLab.draw(lesson11().m,null)}).observe($('fleetPlot'));
   new ResizeObserver(()=>{if(layer===12&&!scene)eulerLab.draw(lesson12().m,null)}).observe($('eulerPlot'));
   new ResizeObserver(()=>{if(layer===13&&!scene)chaseLab.draw(lesson13().m,null)}).observe($('chasePlot'));
+  new ResizeObserver(()=>{if(layer===14&&!scene)stockLab.draw(lesson14().m,null)}).observe($('stockPlot'));
   function setStep(j,preset=false){
     const prior=step;step=j;
     if(layer===9){choice=-1;iceLab.enter(step,p)}
@@ -621,6 +637,12 @@
     if(layer===11){choice=-1;fleetLab.enter(step,preset)}
     if(layer===12){choice=-1;eulerLab.enter(step)}
     if(layer===13){choice=-1;chaseLab.enter(step)}
+    if(layer===14){
+      choice=-1;
+      const examples=lessons[layer].cases;
+      if(!preset&&step<3&&examples.some(a=>a[2]===p[0]&&a[3]===p[1]))p=examples[step].slice(2);
+      stockLab.enter(step)
+    }
     if(layer===6){choice=-1;riskLab.enter(step,p,preset)}
     if(layer===7){choice=-1;memoryLab.enter(step)}
     if(layer===8){choice=-1;flowLab.enter(step,preset,p[0])}
@@ -673,6 +695,7 @@
     if(layer===7||layer===12||layer===13){render();return}
     if(layer===6){setStep(s,true);return}
     if(layer===11){setStep(s,true);return}
+    if(layer===14){setStep(step===3?3:s,true);return}
     if(layer===5){prediction=-1;probe=80-p[0];render();return}
     if(layer===3){render();return}
     setStep(s);scene?.home()

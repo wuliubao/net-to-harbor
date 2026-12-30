@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay, fishRates, chase } = require('../harbor/model.js');
+const { ledger, measure, mass, growth, capacityTerm, fit, loss, predict, validate, season, compareBays, crossings, weatherPath, weatherStudy, weatherStream, weatherMemory, harborFlow, sailingPosition, fishPlan, forecast, fleetGame, stockAt, eulerBay, fishRates, chase, steadyPlan, quotaTrial } = require('../harbor/model.js');
 function close(actual, expected) {
   assert.ok(Math.abs(actual-expected) < 1e-9, actual + ' vs ' + expected);
 }
@@ -533,4 +533,56 @@ test('第 13 层 · 全部 1189 组初值的轨迹、对齐时钟与守恒量',(
     const drift=path=>Math.abs(H(path.at(-1))-h0);
     assert.ok(drift(coarse)>drift(fine)&&drift(fine)>drift(points))
   }
+});
+
+test('第 14 层 · 三组预设与成本、收益分账',()=>{
+  for(const [c,m,b,h,j] of [[0,80,100,25,25],[40,80,120,24,16],[40,145,145,19.9375,14.4375]]){
+    const {optimum:o}=steadyPlan(c,m);
+    close(o.b,b);close(o.harvest,h);close(o.net,j);close(o.cost,h-j);close(o.unit,c/b)
+  }
+  const {yieldPeak,profitPeak,probe}=steadyPlan(40,145,100);
+  close(yieldPeak.harvest,25);close(probe.net,15);
+  assert.ok(!probe.feasible&&!profitPeak.feasible);
+  close(steadyPlan(100,40,40).probe.net,-24);
+  close(steadyPlan(5,40).optimum.b,102.5);
+  close(steadyPlan(40,120).optimum.b,120);
+  close(steadyPlan(40,200).optimum.net,0);
+  for(const args of [[-1,80],[200,80],[40,0],[40,201],[NaN,80],[40,80,0],[40,80,201]])
+    assert.throws(()=>steadyPlan(...args),RangeError)
+});
+
+test('第 14 层 · 遍历 609 组参数，用半吨网格独立核对连续最优解',()=>{
+  for(let c=0;c<=100;c+=5)for(let m=40;m<=180;m+=5){
+    const {optimum:o}=steadyPlan(c,m);
+    assert.ok(o.feasible);
+    let best=-Infinity,where=0;
+    for(let b=m;b<=200;b+=.5){
+      const j=season(b,0).gain*(1-c/b);
+      if(j>best){best=j;where=b}
+    }
+    close(o.net,best);close(o.b,where);close(season(o.b,o.harvest).end,o.b);
+    for(const loss of [0,5,45]){
+      const {fixed,feedback}=quotaTrial(o.b,loss);
+      for(let i=0;i<20;i++){
+        const a=fixed.years[i],b=feedback.years[i];
+        close(a.end,season(a.stock,o.harvest).end);
+        assert.ok(a.end>=0&&b.end>=0&&b.end<=o.b+1e-9);
+        close(b.end,Math.min(o.b,b.stock+b.gain));
+        close(b.end+b.catchT,b.stock+b.gain);
+        if(!loss){close(a.end,o.b);close(b.end,o.b)}
+      }
+    }
+  }
+});
+
+test('第 14 层 · 复现第 5 层，固定配额在分界线两侧的后果不同',()=>{
+  const mild=quotaTrial(120,5),hard=quotaTrial(120,45);
+  assert.deepEqual(mild.fixed.stocks,compareBays(5,24)[1].stocks);
+  assert.deepEqual(hard.fixed.stocks,compareBays(5,24)[0].stocks);
+  close(mild.fixed.stocks[1],115.4375);
+  close(hard.fixed.stocks.at(-1),0);
+  close(hard.feedback.stocks.at(-1),120);
+  close(hard.feedback.years[0].catchT,0);
+  close(quotaTrial(120,40).fixed.stocks.at(-1),80);
+  for(const args of [[0,0],[120,-1],[120,121],[Infinity,5]])assert.throws(()=>quotaTrial(...args),RangeError)
 });
